@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f9f8f4" />
+    <title>每升 · 油价日历</title>
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="./"><i aria-hidden="true">ℓ</i>每升</a>
+        <nav><a href="#calendar">调价日历</a><a href="#trend">价格走势</a></nav>
+        <label class="region"
+          >地区
+          <select id="region" aria-label="地区">
+            <option>广东</option>
+          </select></label
+        >
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="eyebrow" id="edition"></div>
+          <h1>油价日历<span>。</span></h1>
+          <p>广东成品油价格与历次调价记录</p>
+        </div>
+        <div class="ticket" id="next"></div>
+      </section>
+      <section aria-labelledby="price-heading">
+        <div class="heading">
+          <h2 id="price-heading">当日生效价</h2>
+          <label class="date-control"
+            >查询日期 <input type="date" id="date"
+          /></label>
+        </div>
+        <div id="prices"></div>
+        <div id="effective"></div>
+      </section>
+      <div class="filters">
+        <strong>显示油品</strong>
+        <div id="fuels"></div>
+      </div>
+      <section id="calendar">
+        <div class="heading">
+          <h2>调价日历</h2>
+          <div class="switch" aria-label="查看范围">
+            <button id="month">月视图</button><button id="year">年视图</button>
+          </div>
+        </div>
+        <div class="period">
+          <h3 id="period"></h3>
+          <div>
+            <button id="prev" aria-label="上一周期">←</button
+            ><button id="today">今天</button
+            ><button id="next-period" aria-label="下一周期">→</button>
+          </div>
+        </div>
+        <div id="grid"></div>
+      </section>
+      <section id="trend">
+        <div class="heading">
+          <h2>价格走势</h2>
+          <span id="range"></span>
+        </div>
+        <div class="chart-box">
+          <div class="chart-label">生效价格 · ¥/L</div>
+          <div id="chart"></div>
+          <div id="legend"></div>
+        </div>
+      </section>
+      <section id="rounds">
+        <div class="heading">
+          <h2>调价记录</h2>
+          <span id="count"></span>
+        </div>
+        <div id="records"></div>
+      </section>
+      <footer>
+        <b>每升</b><span id="updated"></span
+        ><a
+          href="https://cx.sinopecsales.com/yjkqiantai/core/initCpb"
+          target="_blank"
+          rel="noreferrer"
+          >中石化报价 ↗</a
+        >
+      </footer>
+    </main>
+    <div id="error" role="alert"></div>
+  </body>
+</html>

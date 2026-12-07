@@ -1,0 +1,652 @@
+{
+  "checked": {
+    "calendar": "2026-12-07T17:40+08:00",
+    "government": "2026-12-07T17:40+08:00",
+    "sinopec": "2026-12-07T17:40+08:00"
+  },
+  "notices": {
+    "2024-11-06": {
+      "hold": false,
+      "prices": {
+        "0": 7.1,
+        "92": 7.46,
+        "95": 8.08
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1979203.html"
+    },
+    "2024-12-18": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202412/t20241218_1395064_ext.html"
+    },
+    "2025-01-02": {
+      "hold": false,
+      "prices": {
+        "0": 7.16,
+        "92": 7.52,
+        "95": 8.14
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1998208.html"
+    },
+    "2025-01-16": {
+      "hold": false,
+      "prices": {
+        "0": 7.44,
+        "92": 7.79,
+        "95": 8.44
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2002006.html"
+    },
+    "2025-02-06": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202502/t20250206_1396007.html"
+    },
+    "2025-02-19": {
+      "hold": false,
+      "prices": {
+        "0": 7.3,
+        "92": 7.65,
+        "95": 8.29
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2013927.html"
+    },
+    "2025-03-05": {
+      "hold": false,
+      "prices": {
+        "0": 7.19,
+        "92": 7.54,
+        "95": 8.17
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2016703.html"
+    },
+    "2025-03-19": {
+      "hold": false,
+      "prices": {
+        "0": 6.96,
+        "92": 7.32,
+        "95": 7.93
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2022691.html"
+    },
+    "2025-04-02": {
+      "hold": false,
+      "prices": {
+        "0": 7.15,
+        "92": 7.5,
+        "95": 8.13
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2028077.html"
+    },
+    "2025-04-17": {
+      "hold": false,
+      "prices": {
+        "0": 6.75,
+        "92": 7.12,
+        "95": 7.71
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2033065.html"
+    },
+    "2025-04-30": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202504/t20250430_1397516.html"
+    },
+    "2025-05-19": {
+      "hold": false,
+      "prices": {
+        "0": 6.56,
+        "92": 6.93,
+        "95": 7.51
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2048597.html"
+    },
+    "2025-06-03": {
+      "hold": false,
+      "prices": {
+        "0": 6.61,
+        "92": 6.99,
+        "95": 7.57
+      },
+      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/jgzf/zfdt/content/post_1153743.html"
+    },
+    "2025-06-17": {
+      "hold": false,
+      "prices": {
+        "0": 6.83,
+        "92": 7.19,
+        "95": 7.79
+      },
+      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/jgzf/zfdt/content/post_1157546.html"
+    },
+    "2025-07-01": {
+      "hold": false,
+      "prices": {
+        "0": 7.02,
+        "92": 7.38,
+        "95": 8
+      },
+      "url": "https://www.yingde.gov.cn/zwgk/tzgg/content/post_2032594.html"
+    },
+    "2025-07-15": {
+      "hold": false,
+      "prices": {
+        "0": 6.91,
+        "92": 7.28,
+        "95": 7.89
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2068586.html"
+    },
+    "2025-07-29": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202507/t20250729_1399467.html"
+    },
+    "2025-08-12": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202508/t20250812_1399754.html"
+    },
+    "2025-08-26": {
+      "hold": false,
+      "prices": {
+        "0": 6.76,
+        "92": 7.13,
+        "95": 7.73
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2088403.html"
+    },
+    "2025-09-09": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202509/t20250909_1400343.html"
+    },
+    "2025-09-23": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202509/t20250923_1400624.html"
+    },
+    "2025-10-13": {
+      "hold": false,
+      "prices": {
+        "0": 6.7,
+        "92": 7.07,
+        "95": 7.66
+      },
+      "url": "https://www.yingde.gov.cn/zwgk/tzgg/content/post_2071754.html"
+    },
+    "2025-10-27": {
+      "hold": false,
+      "prices": {
+        "0": 6.49,
+        "92": 6.86,
+        "95": 7.43
+      },
+      "url": "https://www.yingde.gov.cn/yqydfgw/gkmlpt/content/2/2076/post_2076976.html"
+    },
+    "2025-11-10": {
+      "hold": false,
+      "prices": {
+        "0": 6.59,
+        "92": 6.96,
+        "95": 7.54
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2121443.html"
+    },
+    "2025-11-24": {
+      "hold": false,
+      "prices": {
+        "0": 6.53,
+        "92": 6.91,
+        "95": 7.48
+      },
+      "url": "https://www.yingde.gov.cn/zwgk/zfxxgkml/content/post_2086423.html"
+    },
+    "2025-12-08": {
+      "hold": false,
+      "prices": {
+        "0": 6.49,
+        "92": 6.86,
+        "95": 7.43
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2127216.html"
+    },
+    "2025-12-22": {
+      "hold": false,
+      "prices": {
+        "0": 6.34,
+        "92": 6.73,
+        "95": 7.29
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2133302.html"
+    },
+    "2026-01-06": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202601/t20260106_1403050_ext.html"
+    },
+    "2026-01-20": {
+      "hold": false,
+      "prices": {
+        "0": 6.42,
+        "92": 6.79,
+        "95": 7.36
+      },
+      "url": "https://www.yingde.gov.cn/zwgk/tzgg/content/post_2107525.html"
+    },
+    "2026-02-03": {
+      "hold": false,
+      "prices": {
+        "0": 6.58,
+        "92": 6.96,
+        "95": 7.54
+      },
+      "url": "https://www.yingde.gov.cn/yqydfgw/gkmlpt/content/2/2111/post_2111748.html"
+    },
+    "2026-02-24": {
+      "hold": false,
+      "prices": {
+        "0": 6.73,
+        "92": 7.1,
+        "95": 7.69
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2151413.html"
+    },
+    "2026-03-09": {
+      "hold": false,
+      "prices": {
+        "0": 7.3,
+        "92": 7.66,
+        "95": 8.29
+      },
+      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/jgzf/zfdt/content/post_1232488.html"
+    },
+    "2026-03-23": {
+      "hold": false,
+      "prices": {
+        "0": 8.26,
+        "92": 8.58,
+        "95": 9.3
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2159543.html"
+    },
+    "2026-04-07": {
+      "hold": false,
+      "prices": {
+        "0": 8.6,
+        "92": 8.92,
+        "95": 9.66
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2165361.html"
+    },
+    "2026-04-21": {
+      "hold": false,
+      "prices": {
+        "0": 8.15,
+        "92": 8.48,
+        "95": 9.18
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2171072.html"
+    },
+    "2026-05-08": {
+      "hold": false,
+      "prices": {
+        "0": 8.41,
+        "92": 8.73,
+        "95": 9.46
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2176747.html"
+    },
+    "2026-05-21": {
+      "hold": false,
+      "prices": {
+        "0": 8.47,
+        "92": 8.79,
+        "95": 9.53
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2180971.html"
+    },
+    "2026-06-04": {
+      "hold": false,
+      "prices": {
+        "0": 8.04,
+        "92": 8.37,
+        "95": 9.07
+      },
+      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/jgzf/zfdt/content/post_1252710.html"
+    },
+    "2026-06-18": {
+      "hold": false,
+      "prices": {
+        "0": 7.62,
+        "92": 7.96,
+        "95": 8.62
+      },
+      "url": "https://www.yingde.gov.cn/zwgk/tzgg/content/post_2158752.html"
+    },
+    "2026-07-03": {
+      "hold": false,
+      "prices": {
+        "0": 6.83,
+        "92": 7.2,
+        "95": 7.8
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2198044.html"
+    },
+    "2026-07-17": {
+      "hold": false,
+      "prices": {
+        "0": 7.08,
+        "92": 7.44,
+        "95": 8.06
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2203903.html"
+    },
+    "2026-07-31": {
+      "hold": false,
+      "prices": {
+        "0": 7.64,
+        "92": 7.99,
+        "95": 8.65
+      },
+      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/jgzf/zfdt/content/post_1266468.html"
+    },
+    "2026-08-14": {
+      "hold": false,
+      "prices": {
+        "0": 7.45,
+        "92": 7.8,
+        "95": 8.45
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2212515.html"
+    },
+    "2026-08-28": {
+      "hold": false,
+      "prices": {
+        "0": 7.76,
+        "92": 8.1,
+        "95": 8.78
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2216622.html"
+    },
+    "2026-09-11": {
+      "hold": false,
+      "prices": {
+        "0": 7.98,
+        "92": 8.31,
+        "95": 9.0
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2221584.html"
+    },
+    "2026-09-24": {
+      "hold": false,
+      "prices": {
+        "0": 8.31,
+        "92": 8.63,
+        "95": 9.35
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2228625.html"
+    },
+    "2026-10-15": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2236932.html"
+    },
+    "2026-10-29": {
+      "hold": false,
+      "prices": {
+        "0": 8.6,
+        "92": 8.91,
+        "95": 9.65
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2242390.html"
+    },
+    "2026-11-12": {
+      "hold": false,
+      "prices": {
+        "0": 8.06,
+        "92": 8.39,
+        "95": 9.09
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2246928.html"
+    },
+    "2026-11-26": {
+      "hold": false,
+      "prices": {
+        "0": 7.69,
+        "92": 8.04,
+        "95": 8.71
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2251327.html"
+    }
+  },
+  "quotes": {
+    "2025-12-09": {
+      "end": "2025-12-22",
+      "prices": {
+        "98": 9.43,
+        "a98": 9.43
+      }
+    },
+    "2025-12-23": {
+      "end": "2026-01-06",
+      "prices": {
+        "98": 9.29,
+        "a98": 9.29
+      }
+    },
+    "2026-01-07": {
+      "end": "2026-01-20",
+      "prices": {
+        "98": 9.29,
+        "a98": 9.29
+      }
+    },
+    "2026-01-21": {
+      "end": "2026-02-03",
+      "prices": {
+        "98": 9.36,
+        "a98": 9.36
+      }
+    },
+    "2026-02-04": {
+      "end": "2026-02-24",
+      "prices": {
+        "98": 9.54,
+        "a98": 9.54
+      }
+    },
+    "2026-02-25": {
+      "end": "2026-03-09",
+      "prices": {
+        "98": 9.69,
+        "a98": 9.69
+      }
+    },
+    "2026-03-10": {
+      "end": "2026-03-23",
+      "prices": {
+        "98": 10.29,
+        "a98": 10.29
+      }
+    },
+    "2026-03-24": {
+      "end": "2026-04-07",
+      "prices": {
+        "98": 11.3,
+        "a98": 11.3
+      }
+    },
+    "2026-04-08": {
+      "end": "2026-04-21",
+      "prices": {
+        "98": 11.66,
+        "a98": 11.66
+      }
+    },
+    "2026-04-22": {
+      "end": "2026-05-08",
+      "prices": {
+        "98": 11.18,
+        "a98": 11.18
+      }
+    },
+    "2026-05-09": {
+      "end": "2026-05-21",
+      "prices": {
+        "98": 11.46,
+        "a98": 11.46
+      }
+    },
+    "2026-05-22": {
+      "end": "2026-06-04",
+      "prices": {
+        "98": 11.53,
+        "a98": 11.53
+      }
+    },
+    "2026-06-05": {
+      "end": "2026-06-18",
+      "prices": {
+        "98": 11.07,
+        "a98": 11.07
+      }
+    },
+    "2026-06-19": {
+      "end": "2026-07-03",
+      "prices": {
+        "98": 10.62,
+        "a98": 10.62
+      }
+    },
+    "2026-07-04": {
+      "end": "2026-07-17",
+      "prices": {
+        "98": 9.8,
+        "a98": 9.8
+      }
+    },
+    "2026-07-18": {
+      "end": "2026-07-31",
+      "prices": {
+        "98": 10.06,
+        "a98": 10.06
+      }
+    },
+    "2026-08-01": {
+      "end": "2026-08-14",
+      "prices": {
+        "98": 10.65,
+        "a98": 10.65
+      }
+    },
+    "2026-08-15": {
+      "end": "2026-08-28",
+      "prices": {
+        "98": 10.45,
+        "a98": 10.45
+      }
+    },
+    "2026-08-29": {
+      "end": "2026-09-11",
+      "prices": {
+        "98": 10.78,
+        "a98": 10.78
+      }
+    },
+    "2026-09-12": {
+      "end": "2026-09-24",
+      "prices": {
+        "98": 11.0,
+        "a98": 11.0
+      }
+    },
+    "2026-09-25": {
+      "end": "2026-10-15",
+      "prices": {
+        "98": 11.35,
+        "a98": 11.35
+      }
+    },
+    "2026-10-16": {
+      "end": "2026-10-29",
+      "prices": {
+        "98": 11.35,
+        "a98": 11.35
+      }
+    },
+    "2026-10-30": {
+      "end": "2026-11-12",
+      "prices": {
+        "98": 11.65,
+        "a98": 11.65
+      }
+    },
+    "2026-11-13": {
+      "end": "2026-11-26",
+      "prices": {
+        "98": 11.09,
+        "a98": 11.09
+      }
+    },
+    "2026-11-27": {
+      "end": "2026-12-10",
+      "prices": {
+        "98": 10.71,
+        "a98": 10.71
+      }
+    }
+  },
+  "windows": {
+    "2025-01-02": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-01-16": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-02-06": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-02-19": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-03-05": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-03-19": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-04-02": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-04-17": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-04-30": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-05-19": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-06-03": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-06-17": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-07-01": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-07-15": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-07-29": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-08-12": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-08-26": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-09-09": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-09-23": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-10-13": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-10-27": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-11-10": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-11-24": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-12-08": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2025-12-22": "https://sz.bendibao.com/jt/202012/826697_2.htm",
+    "2026-01-06": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-01-20": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-02-03": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-02-24": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-03-09": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-03-23": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-04-07": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-04-21": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-05-08": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-05-21": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-06-04": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-06-18": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-07-03": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-07-17": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-07-31": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-08-14": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-08-28": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-09-11": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-09-24": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-10-15": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-10-29": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-11-12": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-11-26": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-12-10": "https://m.sh.bendibao.com/news/302967.html",
+    "2026-12-24": "https://m.sh.bendibao.com/news/302967.html"
+  }
+}
