@@ -61,3 +61,49 @@ export function timeline(data) {
   }
   return { price, events, comparison };
 }
+
+const regionalGrades = [
+  ...grades,
+  ...[
+    ['89', '89 号汽油'], ['e92', 'E92 乙醇汽油'], ['e95', 'E95 乙醇汽油'],
+    ['e98', 'E98 乙醇汽油'], ['a95', '爱跑 95'], ['ae98', '爱跑 E98'],
+    ['-10', '−10 号柴油'], ['-20', '−20 号柴油'], ['-35', '−35 号柴油'],
+    ['standard', '无铅汽油'], ['premium', '特级无铅汽油'], ['diesel', '柴油'],
+    ['lowdiesel', '低硫柴油'], ['superdiesel', '超级柴油'], ['gold', 'Techron 黄金汽油']
+  ].map(([id, name], i) => ({id, name, color: ['#805932', '#6577a2', '#95804b', '#876674', '#487673'][i % 5]}))
+];
+
+export function regionalTimeline(zone, windows, currency) {
+  const rows = zone.quotes;
+  const dates = Object.keys(rows).sort();
+  const ids = new Set(Object.values(rows).flatMap(row => Object.keys(row.prices)));
+  const fuels = regionalGrades.filter(g => ids.has(g.id));
+  function price(day, id) {
+    const start = dates.findLast(d => d <= day);
+    return start && day <= rows[start].end ? rows[start].prices[id] ?? null : null;
+  }
+  function comparison(event, id) {
+    const before = price(shift(event.start, -1), id);
+    const after = price(event.start, id);
+    return {before, after, delta: before == null || after == null ? null : Math.round((after - before) * 100) / 100};
+  }
+  const events = [];
+  if (currency === "CNY") {
+    for (const [day, source] of Object.entries(windows)) {
+      const start = shift(day, 1);
+      events.push({day, start, official: true, source, ids: [...ids], quoted: !!rows[start]});
+    }
+  }
+  for (const start of dates) {
+    if (currency === "CNY" && windows[shift(start, -1)]) continue;
+    const prev = shift(start, -1);
+    const changed = [...ids].filter(id => price(start, id) != null && price(start, id) !== price(prev, id));
+    if (!changed.length && currency === "TWD") {
+      events.push({day: start, start, ids: Object.keys(rows[start].prices), quoted: true, hold: true, official: false});
+    }
+    if (changed.length) events.push({day: start, start, ids: changed, quoted: true,
+      baseline: changed.every(id => price(prev, id) == null), official: false});
+  }
+  events.sort((a, b) => a.day.localeCompare(b.day));
+  return {price, comparison, events, fuels, first: dates[0], end: rows[dates.at(-1)].end};
+}

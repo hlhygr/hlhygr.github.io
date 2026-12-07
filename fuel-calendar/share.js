@@ -1,6 +1,6 @@
 // The printed address must also work for someone receiving an image from a local preview.
 const website = "https://hlhygr.github.io/fuel-calendar/";
-const introduction = "在每升，查广东每日油价，回看每一轮涨跌。";
+const introduction = "在每升，查各地每日油价，回看每一轮涨跌。";
 const dialog = document.getElementById("share-preview");
 const image = document.getElementById("share-image");
 const save = document.getElementById("save-image");
@@ -10,7 +10,7 @@ let generation = 0;
 let currentFile;
 let imageURL;
 
-function drawCard(day, rows, windowText) {
+function drawCard(day, rows, windowText, place, fxDate) {
   const canvas = document.createElement("canvas");
   const width = 540;
   const rowHeight = 66;
@@ -41,7 +41,7 @@ function drawCard(day, rows, windowText) {
   text(day, width - 28, 43, 20, 600);
   ctx.textAlign = "left";
   rule(66);
-  text("广东油价", 28, 122, 42, 800);
+  text(place + "油价", 28, 122, place.length > 9 ? 21 : place.length > 5 ? 28 : 42, 800);
   ctx.textAlign = "right";
   text("当日生效价", width - 28, 120, 16, 500, "#65645f");
   rows.forEach((row, index) => {
@@ -55,7 +55,8 @@ function drawCard(day, rows, windowText) {
     text(row.name, 48, y + 32, 21, 650);
     text(row.source, 48, y + 53, 14, 400, "#65645f");
     ctx.textAlign = "right";
-    text(row.price, width - 28, y + 39, 27, 650);
+    text(row.price, width - 28, y + (row.converted ? 29 : 39), 27, 650);
+    if (row.converted) text(row.converted, width - 28, y + 53, 15);
   });
   rule(windowY);
   ctx.textAlign = "left";
@@ -67,10 +68,11 @@ function drawCard(day, rows, windowText) {
   ctx.textAlign = "left";
   text(introduction, 28, footerY + 45, 21, 600);
   text(website, 28, footerY + 83, 20);
+  if (fxDate) text("参考汇率 " + fxDate, 28, footerY + 106, 13);
   return canvas;
 }
 
-export async function previewPrices(day, rows, nextWindow) {
+export async function previewPrices(day, rows, nextWindow, place, fxDate, localSchedule) {
   dialog.showModal();
   image.hidden = true;
   save.hidden = true;
@@ -81,21 +83,21 @@ export async function previewPrices(day, rows, nextWindow) {
   try {
     const windowText = nextWindow
       ? (nextWindow.notice ? "" : "预计 ") + nextWindow.day
-      : "待公布";
-    const canvas = drawCard(day, rows, windowText);
+      : localSchedule ? "以当地公告为准" : "待公布";
+    const canvas = drawCard(day, rows, windowText, place, fxDate);
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/png")
     );
     if (!dialog.open || request !== generation) return;
     if (!blob) throw new Error("PNG encoding failed");
-    currentFile = new File([blob], "每升-广东油价-" + day + ".png", {
+    currentFile = new File([blob], "每升-" + place + "油价-" + day + ".png", {
       type: blob.type,
     });
     imageURL = URL.createObjectURL(blob);
     image.alt =
       day +
-      " 广东生效价，" +
-      rows.map((row) => row.name + " " + row.price).join("，") +
+      " " + place + "生效价，" +
+      rows.map((row) => [row.name, row.price, row.converted].filter(Boolean).join(" ")).join("，") +
       "。下一次调价窗口：" +
       windowText;
     image.src = imageURL;
@@ -123,7 +125,7 @@ dialog.addEventListener("close", () => {
 send.onclick = async () => {
   if (!currentFile) return;
   try {
-    await navigator.share({ files: [currentFile], title: "每升 · 广东油价" });
+    await navigator.share({ files: [currentFile], title: currentFile.name.replace(".png", "") });
   } catch (error) {
     if (error.name !== "AbortError")
       status.textContent = "系统分享暂不可用，可以保存图片后发送。";

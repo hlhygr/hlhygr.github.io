@@ -1,14 +1,30 @@
-import { grades, shift, sino, timeline } from "./model.js";
+import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js";
 import { previewPrices } from "./share.js";
 const $ = (id) => document.getElementById(id);
+let rateDates = {};
+let national, guangdong, region = "广东", zoneIndex = 0, grades = defaultGrades;
+const regionInfo = () => national?.regions[region];
+const zoneInfo = () => regionInfo()?.zones[zoneIndex];
+const currency = () => ({ HKD: "HK$", MOP: "MOP$", TWD: "NT$" }[regionInfo()?.currency] || "¥");
+const sourceName = id => zoneInfo()?.source || regionInfo()?.source || (sino(id) ? "中石化报价" : "广东最高零售价");
+const sourceURL = () => zoneInfo()?.url || regionInfo()?.url || sinoURL;
+const place = () => [region, zoneInfo()?.name].filter(Boolean).join(" · ");
+function exchange(day) {
+  const rates = national?.rates[regionInfo()?.currency];
+  const date = rates && rateDates[regionInfo().currency].findLast(d => d <= day);
+  return date && {date, rate: rates[date]};
+}
+function converted(value, fx) {
+  return value == null || currency() === "¥" ? "" : fx ? "约 ¥ " + (value / fx.rate).toFixed(2) + "/L" : "暂无参考汇率";
+}
 const money = (value) =>
-  value == null ? "暂无报价" : "¥ " + value.toFixed(2) + "/L";
+  value == null ? "暂无报价" : currency() + " " + value.toFixed(2) + "/L";
 const amount = (value) =>
   value == null
     ? "无法比较"
     : (value > 0 ? "+" : value < 0 ? "−" : "") + money(Math.abs(value));
 const tone = (value) => (value > 0 ? "positive" : value < 0 ? "negative" : "");
-const all = grades.map((g) => g.id);
+
 const sinoURL = "https://cx.sinopecsales.com/yjkqiantai/core/toHistoryOilPrice";
 let data,
   model,
@@ -17,23 +33,24 @@ let data,
   last,
   selected,
   annual = false;
-const active = new Set(all);
+const active = new Set(grades.map(g => g.id));
 const visible = () => grades.filter((g) => active.has(g.id));
 const monthStart = () => selected.slice(0, 7) + "-01";
 const monthEnd = (day) =>
   new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7), 0))
     .toISOString()
     .slice(0, 10);
-const label = (e) =>
-  !e.official
-    ? "中石化报价变动"
-    : e.notice?.hold
-    ? "本轮未调整"
-    : e.notice
-    ? "调价窗口"
-    : e.day >= today
-    ? "预计窗口 · 待公布"
-    : "调价窗口 · 待更新";
+function label(event) {
+  if (event.hold || event.notice?.hold) return "本轮未调整";
+  if (event.baseline) return "首次核实报价";
+  if (!event.official) {
+    if (!regionInfo()) return "中石化报价变动";
+    return region === "香港" ? "挂牌价记录" : "挂牌价变动";
+  }
+  if (event.quoted) return "调价窗口 · 已有报价";
+  if (event.notice) return "调价窗口";
+  return event.day >= today ? "预计窗口 · 待公布" : "调价窗口 · 待更新";
+}
 const eventsOn = (d) => model.events.filter((e) => e.day === d);
 const dot = (g) => '<i class="dot" style="--c:' + g.color + '"></i>';
 const sourceLink = (url, name) =>
@@ -86,10 +103,11 @@ function priceHistory(grade) {
   return `<figure class="price-history"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${grade.name}近30日走势"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>近 30 日走势</figcaption></figure>`;
 }
 function renderPrices() {
-  $("share-price").disabled = selected > today || !active.size;
+  const fx = exchange(selected);
+  $("share-price").disabled = selected > today || !visible().some(g => model.price(selected, g.id) != null);
 
   $("price-heading").textContent =
-    (selected === today ? "今日" : selected + " ") + "生效价";
+    (selected === today ? "今日" : selected + " ") + (region === "香港" ? "挂牌价" : "生效价");
   $("prices").innerHTML =
     visible()
       .map((g) => {
@@ -99,13 +117,14 @@ function renderPrices() {
           dot(g) +
           g.name +
           "</b><div><strong>" +
-          (v == null ? "—" : "¥ " + v.toFixed(2)) +
+          (v == null ? "—" : currency() + " " + v.toFixed(2)) +
           "</strong>" +
           (v == null ? "" : " /L") +
           "</div><small>" +
           (v == null ? (selected > today ? "待公布 · " : "暂无报价 · ") : "") +
-          (sino(g.id) ? "中石化报价" : "广东最高零售价") +
+          sourceName(g.id) +
           "</small>" +
+          (converted(v, fx) ? "<small>" + converted(v, fx) + "</small>" : "") +
           priceHistory(g) +
           "</article>"
         );
@@ -115,6 +134,7 @@ function renderPrices() {
     (e) =>
       label(e) + (e.official && e.notice ? " · " + e.start + " 00:00 生效" : "")
   );
+  if (fx) notes.push("人民币折算采用 " + fx.date + " 参考汇率（Frankfurter）");
   if (selected <= today) {
     for (const g of visible().filter(
       (g) => model.price(selected, g.id) == null
@@ -132,9 +152,11 @@ function renderPrices() {
         );
     }
   }
+  const latest = zoneInfo() && [model.end, national.checked, today].sort()[0];
   $("effective").innerHTML = notes
     .map((n) => '<p class="note">' + n + "</p>")
-    .join("");
+    .join("") + (latest && selected > latest && latest >= first
+      ? '<button class="recent-price" data-day="' + latest + '">查看 ' + latest + ' 报价 ↗</button>' : "");
 }
 function renderGrid() {
   if (annual) {
@@ -168,14 +190,14 @@ function renderGrid() {
     let lines = "";
     for (const e of events) {
       lines += "<em>" + label(e).split(" · ")[0] + "</em>";
-      if (e.day <= today && (e.notice || !e.official || data.quotes[e.start]))
+      if (e.day <= today && (e.notice || !e.official || e.quoted || data.quotes[e.start]))
         for (const g of visible().filter((g) => e.ids.includes(g.id))) {
           const { delta } = model.comparison(e, g.id);
           lines +=
             '<span class="amount ' +
             tone(delta) +
             '">' +
-            (g.id === "a98" ? "爱跑98" : g.id + "#") +
+            g.name.replace(" 号汽油", "#").replace(" 号柴油", "#柴油") +
             " " +
             amount(delta) +
             "</span>";
@@ -206,6 +228,10 @@ function renderGrid() {
     cells.join("") +
     "</div>";
 }
+function tablePrice(value, day) {
+  const equivalent = converted(value, exchange(day));
+  return money(value) + (equivalent ? "<small>" + equivalent + "</small>" : "");
+}
 function renderRecords(events, openDay) {
   $("count").textContent = events.length + " 条记录";
   $("records").innerHTML =
@@ -214,7 +240,7 @@ function renderRecords(events, openDay) {
       .reverse()
       .map((e) => {
         const known =
-          e.day <= today && (e.notice || !e.official || data.quotes[e.start]);
+          e.day <= today && (e.notice || !e.official || e.quoted || data.quotes[e.start]);
         const rows = visible()
           .filter((g) => e.ids.includes(g.id))
           .map((g) => {
@@ -224,9 +250,9 @@ function renderRecords(events, openDay) {
               dot(g) +
               g.name +
               "</td><td>" +
-              money(before) +
+              tablePrice(before, shift(e.start, -1)) +
               "</td><td>" +
-              money(after) +
+              tablePrice(after, e.start) +
               '</td><td class="' +
               tone(delta) +
               '">' +
@@ -261,7 +287,7 @@ function renderRecords(events, openDay) {
           (known ? "生效日 " + e.start + "　" : "") +
           sourceLink(e.source, e.notice ? "官方公告" : "窗口日期依据") +
           "　" +
-          (known ? sourceLink(sinoURL, "中石化查询") : "") +
+          (known ? sourceLink(sourceURL(), regionInfo() ? sourceName() : "中石化查询") : "") +
           "</p>" +
           (annual
             ? '<button data-month="' + e.day + '">查看当月 ↗</button>'
@@ -382,7 +408,7 @@ function renderChart(start, end, events) {
     '" style="font:11px monospace;fill:#666" aria-label="各油品生效价阶梯趋势">' +
     svg +
     "</svg>";
-  const periodKey = [start, end, ...active].join("/");
+  const periodKey = [region, zoneIndex, start, end, ...active].join("/");
   if (chartPeriod !== periodKey || !chartHasPlayed) {
     chartPeriod = periodKey;
     chartHasPlayed = false;
@@ -398,7 +424,7 @@ function render() {
       e.day <= end &&
       (e.official || e.ids.some((id) => active.has(id)))
   );
-  $("date").value = selected;
+  if (!dateMenu.open) $("date").value = selected;
   $("date-caption").textContent = selected;
   $("date-caption").dateTime = selected;
   $("period").textContent = selected.slice(0, annual ? 4 : 7);
@@ -434,29 +460,63 @@ function nextWindow(day) {
   );
 }
 async function refresh() {
-  const response = await fetch("./data/guangdong.json", { cache: "no-store" });
-  if (!response.ok) throw Error("数据读取失败");
-  data = await response.json();
-  model = timeline(data);
+  async function read(file) {
+    const response = await fetch("./data/" + file + ".json", {cache: "no-store"});
+    if (!response.ok) throw Error("数据读取失败");
+    return response.json();
+  }
+  [guangdong, national] = await Promise.all([read("guangdong"), read("regions")]);
+  rateDates = Object.fromEntries(Object.entries(national.rates).map(([code, rows]) => [code, Object.keys(rows).sort()]));
+  setRegion(false);
+}
+function setRegion(resetFuels) {
+  const info = regionInfo(), zone = zoneInfo();
+  const mainland = !info || info.currency === "CNY";
+  data = info ? {windows: mainland ? guangdong.windows : {}, notices: {}, quotes: zone.quotes} : guangdong;
+  model = info ? regionalTimeline(zone, data.windows, info.currency) : timeline(data);
+  grades = model.fuels || defaultGrades;
+  if (resetFuels) {
+    active.clear();
+    grades.forEach(g => active.add(g.id));
+  }
+  renderFuels();
+  $("region-caption").textContent = region;
+  for (const button of $("region-options").children)
+    button.setAttribute("aria-current", String(button.textContent === region));
+  $("zone-picker").hidden = !info || info.zones.length < 2;
+  $("zone-label").textContent = mainland ? "价区" : "报价来源";
+  $("zone").replaceChildren(...(info?.zones || []).map((z, i) => new Option(z.name, i, false, i === zoneIndex)));
+  $("description").textContent = place() + "成品油价格与历次调价记录";
+  $("chart-label").textContent = "生效价格 · " + currency() + "/L";
+  $("price-source").href = sourceURL();
+  $("price-source").textContent = (info ? sourceName() : "中石化报价") + " ↗";
   const current = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Shanghai",
   }).format(new Date());
   if (!selected || selected === today) selected = current;
   today = current;
   first = Number(today.slice(0, 4)) - 1 + "-01-01";
+  let coverage = "";
+  if (zone) {
+    const from = model.first > first ? model.first : first;
+    const to = model.end < national.checked ? model.end : national.checked;
+    coverage = from > to ? "当前可选日期内暂无报价" : "可查报价 " + from + " 至 " + to + "（缺失日期留空）";
+  }
+  $("scope-note").textContent = [zone?.note, coverage].filter(Boolean).join(" · ");
   last = [today, ...Object.keys(data.windows), ...Object.keys(data.notices)]
     .sort()
     .at(-1);
+  if (selected > last) selected = last;
   if (dateMenu.open) showPickerMonth(selected);
-  $("edition").textContent = today + " · 广东";
+  $("edition").textContent = today + " · " + place();
   const next = nextWindow(today);
   $("next").innerHTML = next
     ? "<span>下一次调价窗口</span><b>" +
       next.day +
       "</b><small>预计 24:00 · 待公布</small>"
-    : "<span>下一次调价窗口</span><b>待公布</b>";
+    : mainland ? "<span>下一次调价窗口</span><b>待公布</b>" : "<span>下一次调价</span><b>以当地公告为准</b>";
   $("updated").textContent =
-    "政府公告核对 " +
+    info ? "报价资料截至 " + (zone.observed || national.checked) : "政府公告核对 " +
     (data.checked.government?.slice(0, 10) || "待更新") +
     " · 中石化核对 " +
     (data.checked.sinopec?.slice(0, 10) || "待更新");
@@ -466,10 +526,11 @@ $("share-price").onclick = () => {
   const rows = visible().map((grade) => ({
     name: grade.name,
     color: grade.color,
-    source: sino(grade.id) ? "中石化报价" : "广东最高零售价",
+    source: sourceName(grade.id),
+    converted: converted(model.price(selected, grade.id), exchange(selected)),
     price: money(model.price(selected, grade.id)),
   }));
-  previewPrices(selected, rows, nextWindow(selected));
+  previewPrices(selected, rows, nextWindow(selected), place(), exchange(selected)?.date, currency() !== "¥");
 };
 const regionMenu = $("region-menu");
 const dateMenu = $("date-menu");
@@ -480,9 +541,7 @@ const regionNames =
 $("region-options").innerHTML = regionNames
   .map(
     (name) =>
-      `<button type="button" ${
-        name === "广东" ? 'aria-current="true"' : "disabled"
-      }>${name}</button>`
+      `<button type="button" aria-current="${name === region}">${name}</button>`
   )
   .join("");
 function closePicker(menu) {
@@ -490,7 +549,16 @@ function closePicker(menu) {
   menu.querySelector("summary").focus();
 }
 $("region-options").onclick = (event) => {
-  if (event.target.closest("button:not(:disabled)")) closePicker(regionMenu);
+  const button = event.target.closest("button");
+  if (!button || !national) return;
+  region = button.textContent;
+  zoneIndex = 0;
+  setRegion(true);
+  closePicker(regionMenu);
+};
+$("zone").onchange = event => {
+  zoneIndex = Number(event.target.value);
+  setRegion(true);
 };
 let pickerMonth;
 function showPickerMonth(day) {
@@ -510,7 +578,7 @@ function showPickerMonth(day) {
 }
 dateMenu.ontoggle = () => {
   if (dateMenu.open && selected) {
-    $("date").value = selected;
+    if (document.activeElement !== $("date")) $("date").value = selected;
     $("date").setCustomValidity("");
     showPickerMonth(selected);
   }
@@ -537,16 +605,18 @@ document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   for (const menu of [dateMenu, regionMenu]) if (menu.open) closePicker(menu);
 });
-$("fuels").innerHTML = grades
+function renderFuels() {
+  $("fuels").innerHTML = grades
   .map(
     (g) =>
       '<label class="chip"><input type="checkbox" value="' +
       g.id +
-      '" checked>' +
+      (active.has(g.id) ? '" checked>' : '">') +
       g.name +
       "</label>"
   )
   .join("");
+}
 $("fuels").onchange = (e) => {
   if (e.target.checked) active.add(e.target.value);
   else active.delete(e.target.value);

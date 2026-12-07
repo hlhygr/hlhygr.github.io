@@ -576,7 +576,7 @@ footer b {
   font-size: 12px;
   padding: 6px 1px;
 }
-#region-options button:not(:disabled),
+#region-options button[aria-current="true"],
 .mini-days button[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--ink);
@@ -787,3 +787,10 @@ figure.price-history {
     padding-inline: 3px;
   }
 }
+#zone-picker { display: inline-flex; align-items: center; gap: .6em; margin-top: .6rem; font-size: .9rem }
+#zone-picker[hidden] { display: none }
+#zone { max-width: 100%; padding: .4em 1em; border: 1px solid #c9c5b9; border-radius: .45em; color: inherit; background: #faf9f5; font: inherit }
+#scope-note { display: block; max-width: 44em; color: #68665e; margin-top: .4em }
+
+.record td small { display: block; color: var(--muted); font-weight: normal }
+.recent-price { margin-block: .4rem }
