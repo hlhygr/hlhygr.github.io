@@ -73,6 +73,7 @@ function drawCard(day, rows, windowText, place, fxDate) {
 }
 
 export async function previewPrices(day, rows, nextWindow, place, fxDate, localSchedule) {
+  releaseImage();
   dialog.showModal();
   image.hidden = true;
   save.hidden = true;
@@ -114,20 +115,41 @@ export async function previewPrices(day, rows, nextWindow, place, fxDate, localS
   }
 }
 
-dialog.addEventListener("close", () => {
-  generation++;
+dialog.addEventListener("click", (event) => {
+  if (event.target !== dialog) return;
+  const box = dialog.getBoundingClientRect();
+  if (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+});
+
+save.addEventListener("click", () => {
+  // Let the browser start downloading the blob before close releases its URL.
+  const request = generation;
+  setTimeout(() => {
+    if (dialog.open && request === generation) dialog.close();
+  }, 0);
+});
+
+function releaseImage() {
   if (imageURL) URL.revokeObjectURL(imageURL);
   image.removeAttribute("src");
   save.removeAttribute("href");
   imageURL = undefined;
   currentFile = undefined;
+}
+dialog.addEventListener("close", () => {
+  if (dialog.open) return;
+  generation++;
+  releaseImage();
 });
 send.onclick = async () => {
   if (!currentFile) return;
+  const request = generation;
   try {
     await navigator.share({ files: [currentFile], title: currentFile.name.replace(".png", "") });
+    if (dialog.open && request === generation) dialog.close();
   } catch (error) {
-    if (error.name !== "AbortError")
+    if (dialog.open && request === generation && error.name !== "AbortError")
       status.textContent = "系统分享暂不可用，可以保存图片后发送。";
   }
 };

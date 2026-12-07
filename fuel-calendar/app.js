@@ -1,5 +1,5 @@
-import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js";
-import { previewPrices } from "./share.js";
+import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js?v=1d8c3a3e38";
+import { previewPrices } from "./share.js?v=8be1ed96f7";
 const $ = (id) => document.getElementById(id);
 let rateDates = {};
 let national, guangdong, region = "广东", zoneIndex = 0, grades = defaultGrades;
@@ -465,9 +465,10 @@ async function refresh() {
     if (!response.ok) throw Error("数据读取失败");
     return response.json();
   }
+  const firstLoad = !national;
   [guangdong, national] = await Promise.all([read("guangdong"), read("regions")]);
   rateDates = Object.fromEntries(Object.entries(national.rates).map(([code, rows]) => [code, Object.keys(rows).sort()]));
-  setRegion(false);
+  setRegion(firstLoad);
 }
 function setRegion(resetFuels) {
   const info = regionInfo(), zone = zoneInfo();
@@ -480,9 +481,7 @@ function setRegion(resetFuels) {
     grades.forEach(g => active.add(g.id));
   }
   renderFuels();
-  $("region-caption").textContent = region;
-  for (const button of $("region-options").children)
-    button.setAttribute("aria-current", String(button.textContent === region));
+  markRegion();
   $("zone-picker").hidden = !info || info.zones.length < 2;
   $("zone-label").textContent = mainland ? "价区" : "报价来源";
   $("zone").replaceChildren(...(info?.zones || []).map((z, i) => new Option(z.name, i, false, i === zoneIndex)));
@@ -544,16 +543,22 @@ $("region-options").innerHTML = regionNames
       `<button type="button" aria-current="${name === region}">${name}</button>`
   )
   .join("");
+function markRegion() {
+  $("region-caption").textContent = region;
+  for (const button of $("region-options").children)
+    button.setAttribute("aria-current", String(button.textContent === region));
+}
 function closePicker(menu) {
   menu.open = false;
   menu.querySelector("summary").focus();
 }
 $("region-options").onclick = (event) => {
   const button = event.target.closest("button");
-  if (!button || !national) return;
+  if (!button) return;
   region = button.textContent;
   zoneIndex = 0;
-  setRegion(true);
+  if (national) setRegion(true);
+  else markRegion();
   closePicker(regionMenu);
 };
 $("zone").onchange = event => {
