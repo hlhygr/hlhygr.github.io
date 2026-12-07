@@ -1,4 +1,5 @@
 import { grades, shift, sino, timeline } from "./model.js";
+import { previewPrices } from "./share.js";
 const $ = (id) => document.getElementById(id);
 const money = (value) =>
   value == null ? "暂无报价" : "¥ " + value.toFixed(2) + "/L";
@@ -7,7 +8,6 @@ const amount = (value) =>
     ? "无法比较"
     : (value > 0 ? "+" : value < 0 ? "−" : "") + money(Math.abs(value));
 const tone = (value) => (value > 0 ? "positive" : value < 0 ? "negative" : "");
-const short = (day) => day.slice(5).replace("-", ".");
 const all = grades.map((g) => g.id);
 const sinoURL = "https://cx.sinopecsales.com/yjkqiantai/core/toHistoryOilPrice";
 let data,
@@ -19,13 +19,6 @@ let data,
   annual = false;
 const active = new Set(all);
 const visible = () => grades.filter((g) => active.has(g.id));
-const dateCN = (d) =>
-  d.slice(0, 4) +
-  "年" +
-  Number(d.slice(5, 7)) +
-  "月" +
-  Number(d.slice(8)) +
-  "日";
 const monthStart = () => selected.slice(0, 7) + "-01";
 const monthEnd = (day) =>
   new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7), 0))
@@ -57,9 +50,46 @@ function go(day, monthOnly = false) {
   if (monthOnly) annual = false;
   render();
 }
+// Break the line at missing observations. A price holds until its next effective day.
+function stepPath(values, x, y) {
+  let path = "";
+  let previous = null;
+  values.forEach((value, index) => {
+    if (value != null) {
+      path +=
+        previous == null
+          ? `M${x(index)} ${y(value)}l0.1 0`
+          : `H${x(index)}V${y(value)}`;
+    } else if (previous != null) {
+      path += `H${x(index)}`;
+    }
+    previous = value;
+  });
+  return path;
+}
+function priceHistory(grade) {
+  if (selected > today) return "";
+  const from = shift(selected, -29);
+  const values = Array.from({ length: 30 }, (_, i) => {
+    const day = shift(from, i);
+    return day < first ? null : model.price(day, grade.id);
+  });
+  const known = values.filter((v) => v != null);
+  if (!known.length) return "";
+  const low = Math.min(...known),
+    high = Math.max(...known);
+  const path = stepPath(
+    values,
+    (i) => 2 + i * 4,
+    (v) => (high === low ? 12 : 22 - ((v - low) / (high - low)) * 20)
+  );
+  return `<figure class="price-history"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${grade.name}近30日走势"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>近 30 日走势</figcaption></figure>`;
+}
 function renderPrices() {
+  $("share-price").disabled = selected > today || !active.size;
+
   $("price-heading").textContent =
-    (selected === today ? "今日" : short(selected)) + "生效价";
+    (selected === today ? "今日" : selected + " ") + "生效价";
   $("prices").innerHTML =
     visible()
       .map((g) => {
@@ -75,7 +105,9 @@ function renderPrices() {
           "</div><small>" +
           (v == null ? (selected > today ? "待公布 · " : "暂无报价 · ") : "") +
           (sino(g.id) ? "中石化报价" : "广东最高零售价") +
-          "</small></article>"
+          "</small>" +
+          priceHistory(g) +
+          "</article>"
         );
       })
       .join("") || '<p class="empty">勾选油品即可查看价格。</p>';
@@ -117,8 +149,8 @@ function renderGrid() {
           '" ' +
           (day > last ? "disabled" : "") +
           ">" +
-          (i + 1) +
-          " 月 ↗</button>"
+          day.slice(0, 7) +
+          " ↗</button>"
         );
       }).join("") +
       "</div>";
@@ -155,13 +187,13 @@ function renderGrid() {
         '" data-day="' +
         day +
         '" aria-label="' +
-        dateCN(day) +
+        day +
         '" aria-pressed="' +
         (day === selected) +
         '" ' +
         (day < first || day > last ? "disabled" : "") +
         ">" +
-        Number(day.slice(8)) +
+        day.slice(8) +
         lines +
         "</button>"
     );
@@ -220,7 +252,7 @@ function renderRecords(events, openDay) {
             ? "open"
             : "") +
           "><summary>" +
-          short(e.day) +
+          e.day +
           "　" +
           label(e) +
           "</summary>" +
@@ -239,7 +271,19 @@ function renderRecords(events, openDay) {
       })
       .join("") || '<p class="empty">本周期暂无调价记录。</p>';
 }
+let chartPeriod = "";
+let chartHasPlayed = false;
+const chartEntrance = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    if (entry.isIntersecting && entry.target.isConnected) {
+      chartHasPlayed = true;
+      entry.target.classList.add("chart-enter");
+      chartEntrance.unobserve(entry.target);
+    }
+  }
+});
 function renderChart(start, end, events) {
+  chartEntrance.disconnect();
   const stop = end < today ? end : today;
   const days = [];
   for (let d = start; d <= stop; d = shift(d, 1)) days.push(d);
@@ -252,6 +296,7 @@ function renderChart(start, end, events) {
     .map((g) => "<span>" + dot(g) + g.name + "</span>")
     .join("");
   if (!nums.length) {
+    chartPeriod = "";
     $("chart").innerHTML = '<p class="empty">当前范围暂无可绘制的生效价。</p>';
     return;
   }
@@ -281,19 +326,9 @@ function renderChart(start, end, events) {
       "</text>";
   }
   for (const { g, values } of series) {
-    let path = "",
-      lastValue = null;
-    values.forEach((v, i) => {
-      if (v != null)
-        path +=
-          lastValue == null
-            ? "M" + x(i) + " " + y(v) + "l0.1 0"
-            : "H" + x(i) + "V" + y(v);
-      else if (lastValue != null) path += "H" + x(i);
-      lastValue = v;
-    });
+    const path = stepPath(values, x, y);
     svg +=
-      '<path fill="none" stroke="' +
+      '<path class="trend-line" fill="none" stroke="' +
       g.color +
       '" stroke-width="2.4" ' +
       (g.id === "a98" ? 'stroke-dasharray="5 5"' : "") +
@@ -301,17 +336,18 @@ function renderChart(start, end, events) {
       path +
       '"/>';
   }
-  for (let i = 0; i <= 4; i++) {
-    const idx = Math.round((total * i) / 4);
+  const intervals = Math.min(4, Math.max(1, Math.floor((R - L) / 100)));
+  for (let i = 0; i <= intervals; i++) {
+    const idx = Math.round((total * i) / intervals);
     svg +=
       '<text x="' +
       x(idx) +
       '" y="' +
       (H - 4) +
       '" text-anchor="' +
-      (i === 4 ? "end" : i === 0 ? "start" : "middle") +
+      (i === intervals ? "end" : i === 0 ? "start" : "middle") +
       '">' +
-      short(shift(start, idx)) +
+      shift(start, idx) +
       "</text>";
   }
   for (const e of events) {
@@ -336,7 +372,7 @@ function renderChart(start, end, events) {
       (H - 38) +
       '" fill="transparent"/><circle cx="' +
       x(i) +
-      '" cy="12" r="3" fill="#775968"/></g>';
+      '" cy="12" r="3" fill="#86622f"/></g>';
   }
   $("chart").innerHTML =
     '<svg viewBox="0 0 ' +
@@ -346,6 +382,12 @@ function renderChart(start, end, events) {
     '" style="font:11px monospace;fill:#666" aria-label="各油品生效价阶梯趋势">' +
     svg +
     "</svg>";
+  const periodKey = [start, end, ...active].join("/");
+  if (chartPeriod !== periodKey || !chartHasPlayed) {
+    chartPeriod = periodKey;
+    chartHasPlayed = false;
+    chartEntrance.observe($("chart").firstElementChild);
+  }
 }
 function render() {
   const start = annual ? selected.slice(0, 4) + "-01-01" : monthStart(),
@@ -357,9 +399,9 @@ function render() {
       (e.official || e.ids.some((id) => active.has(id)))
   );
   $("date").value = selected;
-  $("period").textContent = annual
-    ? selected.slice(0, 4) + " 年"
-    : selected.slice(0, 4) + " 年 " + Number(selected.slice(5, 7)) + " 月";
+  $("date-caption").textContent = selected;
+  $("date-caption").dateTime = selected;
+  $("period").textContent = selected.slice(0, annual ? 4 : 7);
   $("range").textContent = $("period").textContent;
   $("month").setAttribute("aria-pressed", !annual);
   $("year").setAttribute("aria-pressed", annual);
@@ -384,6 +426,13 @@ function chartAction(evt) {
   record.scrollIntoView({ block: "center" });
   record.querySelector("summary").focus({ preventScroll: true });
 }
+function nextWindow(day) {
+  return model.events.find(
+    (event) =>
+      event.official &&
+      (event.day > day || (day === today && event.day === day && !event.notice))
+  );
+}
 async function refresh() {
   const response = await fetch("./data/guangdong.json", { cache: "no-store" });
   if (!response.ok) throw Error("数据读取失败");
@@ -398,18 +447,13 @@ async function refresh() {
   last = [today, ...Object.keys(data.windows), ...Object.keys(data.notices)]
     .sort()
     .at(-1);
-  $("date").min = first;
-  $("date").max = last;
-  $("edition").textContent = dateCN(today) + " · 广东";
-  const next = model.events.find(
-    (e) => e.official && e.day >= today && !e.notice
-  );
+  if (dateMenu.open) showPickerMonth(selected);
+  $("edition").textContent = today + " · 广东";
+  const next = nextWindow(today);
   $("next").innerHTML = next
     ? "<span>下一次调价窗口</span><b>" +
-      short(next.day) +
-      "</b><small>预计 " +
       next.day +
-      " 24:00 · 待公布</small>"
+      "</b><small>预计 24:00 · 待公布</small>"
     : "<span>下一次调价窗口</span><b>待公布</b>";
   $("updated").textContent =
     "政府公告核对 " +
@@ -418,13 +462,81 @@ async function refresh() {
     (data.checked.sinopec?.slice(0, 10) || "待更新");
   render();
 }
-for (const region of "北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆 香港 澳门 台湾".split(
-  " "
-)) {
-  const option = new Option(region, region);
-  option.disabled = true;
-  $("region").add(option);
+$("share-price").onclick = () => {
+  const rows = visible().map((grade) => ({
+    name: grade.name,
+    color: grade.color,
+    source: sino(grade.id) ? "中石化报价" : "广东最高零售价",
+    price: money(model.price(selected, grade.id)),
+  }));
+  previewPrices(selected, rows, nextWindow(selected));
+};
+const regionMenu = $("region-menu");
+const dateMenu = $("date-menu");
+const regionNames =
+  "广东 北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆 香港 澳门 台湾".split(
+    " "
+  );
+$("region-options").innerHTML = regionNames
+  .map(
+    (name) =>
+      `<button type="button" ${
+        name === "广东" ? 'aria-current="true"' : "disabled"
+      }>${name}</button>`
+  )
+  .join("");
+function closePicker(menu) {
+  menu.open = false;
+  menu.querySelector("summary").focus();
 }
+$("region-options").onclick = (event) => {
+  if (event.target.closest("button:not(:disabled)")) closePicker(regionMenu);
+};
+let pickerMonth;
+function showPickerMonth(day) {
+  pickerMonth = day.slice(0, 7) + "-01";
+  const end = monthEnd(pickerMonth);
+  $("picker-period").textContent = pickerMonth.slice(0, 7);
+  $("picker-prev").disabled = pickerMonth <= first;
+  $("picker-next").disabled = end >= last;
+  const blanks = (new Date(pickerMonth).getUTCDay() + 6) % 7;
+  let days = "<span></span>".repeat(blanks);
+  for (let d = pickerMonth; d <= end; d = shift(d, 1)) {
+    days += `<button type="button" data-pick="${d}" aria-label="${d}" aria-pressed="${
+      d === selected
+    }" ${d < first || d > last ? "disabled" : ""}>${d.slice(8)}</button>`;
+  }
+  $("picker-days").innerHTML = days;
+}
+dateMenu.ontoggle = () => {
+  if (dateMenu.open && selected) {
+    $("date").value = selected;
+    $("date").setCustomValidity("");
+    showPickerMonth(selected);
+  }
+};
+$("picker-prev").onclick = () => showPickerMonth(shift(pickerMonth, -1));
+$("picker-next").onclick = () =>
+  showPickerMonth(shift(monthEnd(pickerMonth), 1));
+function pickDate(day) {
+  if (!day || day < first || day > last) return;
+  go(day);
+  closePicker(dateMenu);
+}
+$("picker-days").onclick = (event) => {
+  const button = event.target.closest("[data-pick]");
+  if (button) pickDate(button.dataset.pick);
+};
+$("picker-today").onclick = () => pickDate(today);
+document.addEventListener("click", (event) => {
+  for (const menu of [dateMenu, regionMenu]) {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  for (const menu of [dateMenu, regionMenu]) if (menu.open) closePicker(menu);
+});
 $("fuels").innerHTML = grades
   .map(
     (g) =>
@@ -440,7 +552,29 @@ $("fuels").onchange = (e) => {
   else active.delete(e.target.value);
   render();
 };
-$("date").onchange = (e) => go(e.target.value);
+function applyTypedDate() {
+  const input = $("date");
+  const day = input.value;
+  const stamp = Date.parse(day);
+  const valid =
+    /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    Number.isFinite(stamp) &&
+    new Date(stamp).toISOString().slice(0, 10) === day &&
+    day >= first &&
+    day <= last;
+  input.setCustomValidity(
+    valid ? "" : `请输入 ${first} 至 ${last} 之间的有效日期（yyyy-MM-dd）`
+  );
+  if (input.reportValidity()) pickDate(day);
+}
+$("date").onchange = applyTypedDate;
+$("date").oninput = (e) => e.target.setCustomValidity("");
+$("date").onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    applyTypedDate();
+  }
+};
 $("month").onclick = () => {
   annual = false;
   render();
