@@ -309,6 +309,61 @@ section[id] {
   border-block: 1px solid var(--ink);
   padding: 14px 0;
 }
+.chart-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.date-toggle {
+  min-height: 34px;
+  gap: 7px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.date-toggle:hover, .date-toggle:has(:checked) {
+  border-color: var(--ink);
+  background: var(--accent-soft);
+}
+.date-toggle input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: var(--paper);
+  cursor: inherit;
+}
+.date-toggle input:checked { background: var(--accent); }
+.date-toggle input:checked::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+.date-toggle:has(:disabled) {
+  border-color: var(--line);
+  background: var(--paper);
+  color: var(--muted);
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .date-toggle input { appearance: auto; }
+  .date-toggle input:checked::after { content: none; }
+}
+#chart { overflow-x: auto; }
+.chart-toolbar:has(#all-dates:checked:enabled) + #chart {
+  padding-bottom: 20px;
+  margin-bottom: 8px;
+}
+@media (forced-colors: none) {
+  #chart:not(.is-scrolling) { scrollbar-color: transparent transparent; }
+}
 #chart svg {
   width: 100%;
   height: auto;
@@ -558,7 +613,6 @@ footer b {
   background: var(--paper);
   box-shadow: 3px 3px 0 var(--ink);
 }
-#trend .date-panel { left: 0; right: auto; }
 .regions {
   width: min(316px, calc(100vw - 32px));
 }
@@ -785,9 +839,35 @@ figure.price-history {
     padding-inline: 3px;
   }
 }
-#zone-picker { display: inline-flex; align-items: center; gap: .6em; margin-top: .6rem; font-size: .9rem }
-#zone-picker[hidden] { display: none }
-#zone { max-width: 100%; padding: .4em 1em; border: 1px solid #c9c5b9; border-radius: .45em; color: inherit; background: #faf9f5; font: inherit }
+.quote-picker {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: .6rem;
+}
+.quote-picker summary > span:first-child { color: var(--muted); font-weight: 400; }
+.quote-picker .chevron { flex-shrink: 0; }
+.quote-options {
+  left: 0;
+  right: auto;
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(100vw - 40px);
+  max-height: min(320px, 48vh);
+  overflow-y: auto;
+  display: grid;
+  gap: 4px;
+  padding: 6px;
+}
+.quote-options button {
+  min-height: 36px;
+  text-align: left;
+  border-color: transparent;
+}
+.quote-options button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--ink);
+  font-weight: 600;
+}
 #scope-note { display: block; max-width: 44em; color: #68665e; margin-top: .4em }
 
 .record td small { display: block; color: var(--muted); font-weight: normal }

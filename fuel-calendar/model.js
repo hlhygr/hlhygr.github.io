@@ -97,7 +97,7 @@ export function regionalTimeline(zone, windows, currency) {
     }
   }
   for (const start of dates) {
-    if (currency === "CNY" && windows[shift(start, -1)]) continue;
+    if (rows[start].carryIn || (currency === "CNY" && windows[shift(start, -1)])) continue;
     const prev = shift(start, -1);
     const changed = [...ids].filter(id => price(start, id) != null && price(start, id) !== price(prev, id));
     if (!changed.length && currency === "TWD") {

@@ -1,10 +1,192 @@
 {
   "checked": {
-    "calendar": "2026-12-08T11:06+08:00",
-    "government": "2026-12-08T11:06+08:00",
-    "sinopec": "2026-12-08T11:06+08:00"
+    "calendar": "2026-12-08T14:58+08:00",
+    "government": "2026-12-08T13:57+08:00",
+    "sinopec": "2026-12-08T14:58+08:00"
   },
   "notices": {
+    "2023-12-19": {
+      "hold": false,
+      "prices": {
+        "0": 7.21,
+        "92": 7.56,
+        "95": 8.19
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1847432.html"
+    },
+    "2024-01-03": {
+      "hold": false,
+      "prices": {
+        "0": 7.37,
+        "92": 7.72,
+        "95": 8.37
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1852795.html"
+    },
+    "2024-01-17": {
+      "hold": false,
+      "prices": {
+        "0": 7.33,
+        "92": 7.68,
+        "95": 8.32
+      },
+      "url": "https://www.yingde.gov.cn/yqydfgw/gkmlpt/content/1/1818/mpost_1818240.html"
+    },
+    "2024-01-31": {
+      "hold": false,
+      "prices": {
+        "0": 7.5,
+        "92": 7.84,
+        "95": 8.5
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1870647.html"
+    },
+    "2024-02-19": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202402/t20240219_1364095.html"
+    },
+    "2024-03-04": {
+      "hold": false,
+      "prices": {
+        "0": 7.6,
+        "92": 7.94,
+        "95": 8.61
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1881718.html"
+    },
+    "2024-03-18": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202403/t20240318_1365046_ext.html"
+    },
+    "2024-04-01": {
+      "hold": false,
+      "prices": {
+        "0": 7.76,
+        "92": 8.1,
+        "95": 8.78
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1891323.html"
+    },
+    "2024-04-16": {
+      "hold": false,
+      "prices": {
+        "0": 7.93,
+        "92": 8.26,
+        "95": 8.95
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1896665.html"
+    },
+    "2024-04-29": {
+      "hold": false,
+      "prices": {
+        "0": 7.87,
+        "92": 8.21,
+        "95": 8.89
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1905659.html"
+    },
+    "2024-05-15": {
+      "hold": false,
+      "prices": {
+        "0": 7.68,
+        "92": 8.02,
+        "95": 8.69
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1915336.html"
+    },
+    "2024-05-29": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202405/t20240529_1386532_ext.html"
+    },
+    "2024-06-13": {
+      "hold": false,
+      "prices": {
+        "0": 7.52,
+        "92": 7.87,
+        "95": 8.52
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1920232.html"
+    },
+    "2024-06-27": {
+      "hold": false,
+      "prices": {
+        "0": 7.69,
+        "92": 8.04,
+        "95": 8.71
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1928311.html"
+    },
+    "2024-07-11": {
+      "hold": false,
+      "prices": {
+        "0": 7.78,
+        "92": 8.12,
+        "95": 8.8
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1933183.html"
+    },
+    "2024-07-25": {
+      "hold": false,
+      "prices": {
+        "0": 7.66,
+        "92": 8.01,
+        "95": 8.68
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1936034.html"
+    },
+    "2024-08-08": {
+      "hold": false,
+      "prices": {
+        "0": 7.42,
+        "92": 7.76,
+        "95": 8.41
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1941214.html"
+    },
+    "2024-08-22": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202408/t20240822_1392530.html"
+    },
+    "2024-09-05": {
+      "hold": false,
+      "prices": {
+        "0": 7.33,
+        "92": 7.68,
+        "95": 8.32
+      },
+      "url": "https://www.gdwc.gov.cn/downpc/bmdh/jg/fzgg/gzdt/content/post_1951362.html"
+    },
+    "2024-09-20": {
+      "hold": false,
+      "prices": {
+        "0": 7.03,
+        "92": 7.39,
+        "95": 8.01
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1956935.html"
+    },
+    "2024-10-10": {
+      "hold": false,
+      "prices": {
+        "0": 7.15,
+        "92": 7.5,
+        "95": 8.13
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1965106.html"
+    },
+    "2024-10-23": {
+      "hold": false,
+      "prices": {
+        "0": 7.22,
+        "92": 7.58,
+        "95": 8.21
+      },
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1972168.html"
+    },
     "2024-11-06": {
       "hold": false,
       "prices": {
@@ -13,6 +195,16 @@
         "95": 8.08
       },
       "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_1979203.html"
+    },
+    "2024-11-20": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202411/t20241120_1394603.html"
+    },
+    "2024-12-04": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.ndrc.gov.cn/xwdt/xwfb/202412/t20241204_1394837.html"
     },
     "2024-12-18": {
       "hold": true,
@@ -313,7 +505,7 @@
         "92": 8.37,
         "95": 9.07
       },
-      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/djbz/spjg/content/post_1254068.html"
+      "url": "https://www.lufengshi.gov.cn/swlufeng/zdly/jghsf/jgzf/zfdt/content/post_1252710.html"
     },
     "2026-06-18": {
       "hold": false,
@@ -598,6 +790,31 @@
     }
   },
   "windows": {
+    "2024-01-03": "https://m.bendibao.com/show952980.html",
+    "2024-01-17": "https://m.bendibao.com/show952980.html",
+    "2024-01-31": "https://m.bendibao.com/show952980.html",
+    "2024-02-19": "https://m.bendibao.com/show952980.html",
+    "2024-03-04": "https://m.bendibao.com/show952980.html",
+    "2024-03-18": "https://m.bendibao.com/show952980.html",
+    "2024-04-01": "https://m.bendibao.com/show952980.html",
+    "2024-04-16": "https://m.bendibao.com/show952980.html",
+    "2024-04-29": "https://m.bendibao.com/show952980.html",
+    "2024-05-15": "https://m.bendibao.com/show952980.html",
+    "2024-05-29": "https://m.bendibao.com/show952980.html",
+    "2024-06-13": "https://m.bendibao.com/show952980.html",
+    "2024-06-27": "https://m.bendibao.com/show952980.html",
+    "2024-07-11": "https://m.bendibao.com/show952980.html",
+    "2024-07-25": "https://m.bendibao.com/show952980.html",
+    "2024-08-08": "https://m.bendibao.com/show952980.html",
+    "2024-08-22": "https://m.bendibao.com/show952980.html",
+    "2024-09-05": "https://m.bendibao.com/show952980.html",
+    "2024-09-20": "https://m.bendibao.com/show952980.html",
+    "2024-10-10": "https://m.bendibao.com/show952980.html",
+    "2024-10-23": "https://m.bendibao.com/show952980.html",
+    "2024-11-06": "https://m.bendibao.com/show952980.html",
+    "2024-11-20": "https://m.bendibao.com/show952980.html",
+    "2024-12-04": "https://m.bendibao.com/show952980.html",
+    "2024-12-18": "https://m.bendibao.com/show952980.html",
     "2025-01-02": "https://sz.bendibao.com/jt/202012/826697_2.htm",
     "2025-01-16": "https://sz.bendibao.com/jt/202012/826697_2.htm",
     "2025-02-06": "https://sz.bendibao.com/jt/202012/826697_2.htm",

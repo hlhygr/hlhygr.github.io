@@ -1,16 +1,20 @@
-import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js?v=2d395fe07d";
+import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js?v=03a9da927b";
 const $ = (id) => document.getElementById(id);
 let rateDates = {};
 let describeRegion, refreshExtra;
 const query = new URLSearchParams(location.search);
 const initial = history.state?.oilFilters ?? Object.fromEntries(query);
 export function filterParams() {
-  return new URLSearchParams({region, zone: zoneIndex, date: selected, view: annual ? "year" : "month", fuels: [...active].join(",")});
+  const params = new URLSearchParams({region, zone: zoneIndex, date: selected, view: annual ? "year" : "month", fuels: [...active].join(",")});
+  if (annualOnly && sourceMode !== "auto") params.set("source", sourceMode);
+  return params;
 }
 let savedFilters;
 let national, guangdong, region = "广东", zoneIndex = 0, grades = defaultGrades;
-const regionInfo = () => national?.regions[region];
-const zoneInfo = () => regionInfo()?.zones[zoneIndex];
+let archive, referenceZone;
+let sourceMode = ["primary", "reference"].includes(initial.source) ? initial.source : "auto";
+const regionInfo = () => referenceZone ? {currency: "CNY", zones: [referenceZone]} : national?.regions[region];
+const zoneInfo = () => referenceZone || national?.regions[region]?.zones[zoneIndex];
 const currency = () => ({ HKD: "HK$", MOP: "MOP$", TWD: "NT$" }[regionInfo()?.currency] || "¥");
 const sourceName = id => zoneInfo()?.source || regionInfo()?.source || (sino(id) ? "中石化报价" : "广东最高零售价");
 const sourceURL = () => zoneInfo()?.url || regionInfo()?.url || sinoURL;
@@ -39,6 +43,7 @@ let data,
   last,
   selected,
   annual = false;
+const annualOnly = !$("month");
 const active = new Set(grades.map(g => g.id));
 const visible = () => grades.filter((g) => active.has(g.id));
 const monthStart = () => selected.slice(0, 7) + "-01";
@@ -69,8 +74,15 @@ const sourceLink = (url, name) =>
     : "";
 function go(day, monthOnly = false) {
   if (!day || day < first || day > last) return;
+  const changeYear = annualOnly && day.slice(0, 4) !== selected.slice(0, 4);
   selected = day;
-  if (monthOnly) annual = false;
+  if (changeYear) {
+    const previousZone = zoneIndex;
+    selectMacauHistory(selected);
+    setRegion(zoneIndex !== previousZone);
+    return;
+  }
+  if (monthOnly && !annualOnly) annual = false;
   render();
 }
 // Break the line at missing observations. A price holds until its next effective day.
@@ -149,9 +161,9 @@ function renderRecords(events, openDay) {
           (known ? "生效日 " + e.start + "　" : "") +
           sourceLink(e.source, e.notice ? "官方公告" : "窗口日期依据") +
           "　" +
-          (known ? sourceLink(sourceURL(), regionInfo() ? sourceName() : "中石化查询") : "") +
+          (known ? sourceLink(zoneInfo()?.quotes[e.start]?.url || sourceURL(), regionInfo() ? sourceName() : "中石化查询") : "") +
           "</p>" +
-          (annual
+          (annual && !annualOnly
             ? '<button data-month="' + e.day + '">查看当月 ↗</button>'
             : "") +
           "</details>"
@@ -172,8 +184,10 @@ function render() {
   $("date-caption").textContent = selected;
   $("date-caption").dateTime = selected;
   $("period").textContent = selected.slice(0, annual ? 4 : 7);
-  $("month").setAttribute("aria-pressed", !annual);
-  $("year").setAttribute("aria-pressed", annual);
+  if (!annualOnly) {
+    $("month").setAttribute("aria-pressed", !annual);
+    $("year").setAttribute("aria-pressed", annual);
+  }
   $("prev").disabled = start <= first;
   $("next-period").disabled = end >= last;
   const params = filterParams();
@@ -189,6 +203,17 @@ function move(direction) {
   const day = d.toISOString().slice(0, 10);
   go(day < first ? first : day);
 }
+function selectMacauHistory(day) {
+  if (!annualOnly || region !== "澳门" || !day) return;
+  const year = day.slice(0, 4);
+  const zones = national.regions[region].zones;
+  const coversYear = z => Object.entries(z.quotes).some(([start, row]) =>
+    start <= year + "-12-31" && row.end >= year + "-01-01");
+  if (coversYear(zones[zoneIndex])) return;
+  const average = zones.findIndex(z => z.name === "全澳普通 98 均价" && coversYear(z));
+  const next = average >= 0 ? average : zones.findIndex(coversYear);
+  if (next >= 0) zoneIndex = next;
+}
 async function refresh() {
   async function read(file) {
     const response = await fetch("./data/" + file + ".json", {cache: "no-store"});
@@ -196,7 +221,9 @@ async function refresh() {
     return response.json();
   }
   const firstLoad = !national;
-  [guangdong, national] = await Promise.all([read("guangdong"), read("regions"), refreshExtra?.()]);
+  [guangdong, national, archive] = await Promise.all([
+    read("guangdong"), read("regions"), annualOnly ? read("mainland-history") : undefined, refreshExtra?.(),
+  ]);
   rateDates = Object.fromEntries(Object.entries(national.rates).map(([code, rows]) => [code, Object.keys(rows).sort()]));
   if (firstLoad) {
     if (!regionChosen && Object.hasOwn(national.regions, initial.region)) region = initial.region;
@@ -204,41 +231,76 @@ async function refresh() {
     if (!regionChosen && Number.isInteger(index) && regionInfo()?.zones[index]) zoneIndex = index;
     if (/^\d{4}-\d{2}-\d{2}$/.test(initial.date) && Number.isFinite(Date.parse(initial.date)) &&
         shift(initial.date, 0) === initial.date) selected = initial.date;
-    annual = initial.view === "year";
+    annual = annualOnly || initial.view === "year";
+    if (!initial.zone || initial.zone === "0") selectMacauHistory(selected);
   }
   setRegion(firstLoad, firstLoad && !regionChosen ? initial.fuels : undefined);
 }
+function renderQuotePicker(menu, options, selectedValue) {
+  const selectedOption = options.find(([value]) => value === selectedValue);
+  menu.hidden = options.length < 2;
+  if (menu.hidden) {
+    menu.open = false;
+    return;
+  }
+  menu.querySelector(".quote-value").textContent = selectedOption[1];
+  menu.querySelector(".quote-options").replaceChildren(...options.map(([value, name]) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.value = value;
+    button.textContent = name;
+    button.setAttribute("aria-pressed", String(value === selectedValue));
+    return button;
+  }));
+}
 function setRegion(resetFuels, initialFuels) {
-  const info = regionInfo(), zone = zoneInfo();
-  const mainland = !info || info.currency === "CNY";
-  data = info ? {windows: mainland ? guangdong.windows : {}, notices: {}, quotes: zone.quotes} : guangdong;
   const current = new Intl.DateTimeFormat("sv-SE", {
     timeZone: "Asia/Shanghai",
   }).format(new Date());
   if (!selected || selected === today) selected = current;
   today = current;
+  const available = archive?.regions[region];
+  const originalZone = national.regions[region]?.zones[zoneIndex];
+  const yearStart = selected.slice(0, 4) + "-01-01";
+  const wasReference = Boolean(referenceZone);
+  const primaryStartsLater = available && originalZone && Object.keys(originalZone.quotes).sort()[0] > yearStart;
+  referenceZone = available && (sourceMode === "reference" || (sourceMode === "auto" && primaryStartsLater)) ? available : null;
+  if (sourceMenu) {
+    renderQuotePicker(sourceMenu, available ? [
+      ["auto", "自动选择"],
+      ["primary", region === "广东" ? "广东最高零售价及中石化报价" : "中石化报价"],
+      ["reference", "搜油价 · 省级参考报价"],
+    ] : [], sourceMode);
+  }
+  const info = regionInfo(), zone = zoneInfo();
+  const mainland = !info || info.currency === "CNY";
+  data = info ? {windows: mainland ? guangdong.windows : {}, notices: {}, quotes: zone.quotes} : guangdong;
   model = info ? regionalTimeline(zone, data.windows, info.currency) : timeline(data, today);
   grades = model.fuels || defaultGrades;
-  if (resetFuels) {
+  if (resetFuels || wasReference !== Boolean(referenceZone)) {
     active.clear();
     const restored = initialFuels?.split(",");
     grades.filter(g => !restored || restored.includes(g.id)).forEach(g => active.add(g.id));
   }
   renderFuels();
   markRegion();
-  $("zone-picker").hidden = !info || info.zones.length < 2;
   $("zone-label").textContent = mainland ? "价区" : "报价来源";
-  $("zone").replaceChildren(...(info?.zones || []).map((z, i) => new Option(z.name, i, false, i === zoneIndex)));
+  renderQuotePicker(zoneMenu, (info?.zones || []).map((z, i) => [i, z.name]), zoneIndex);
   $("description").textContent = place() + describeRegion;
   $("price-source").href = sourceURL();
   $("price-source").textContent = (info ? sourceName() : "中石化报价") + " ↗";
   first = Number(today.slice(0, 4)) - 1 + "-01-01";
+  if (annualOnly) {
+    const earliest = available ? Object.keys(available.quotes).sort()[0] :
+      info ? info.zones.flatMap(z => Object.keys(z.quotes)).sort()[0] : model.events[0]?.day || today;
+    first = earliest.slice(0, 4) + "-01-01";
+  }
   let coverage = "";
   if (zone) {
     const from = model.first > first ? model.first : first;
     coverage = from > model.end ? "当前可选日期内暂无报价" : "可查报价 " + from + " 至 " + model.end + "（缺失日期留空）";
   }
-  $("scope-note").textContent = [zone?.note, coverage].filter(Boolean).join(" · ");
+  $("scope-note").textContent = [referenceZone ? "搜油价 · 省级参考报价" : zone?.note, coverage].filter(Boolean).join(" · ");
   const windows = Object.keys(data.windows).sort();
   last = [monthEnd(shift(today, 1)), ...Object.values(data.quotes).map(row => row.end),
     ...Object.keys(data.notices).map(d => shift(d, 1))].sort().at(-1);
@@ -246,6 +308,7 @@ function setRegion(resetFuels, initialFuels) {
     const afterWindow = shift(windows.at(-1), 1);
     if (afterWindow > last) last = afterWindow;
   }
+  if (annualOnly) last = today.slice(0, 4) + "-12-31";
   if (selected < first) selected = first;
   if (selected > last) selected = last;
   if (dateMenu.open) showPickerMonth(selected);
@@ -260,6 +323,9 @@ function setRegion(resetFuels, initialFuels) {
 let regionChosen = false;
 const regionMenu = $("region-menu");
 const dateMenu = $("date-menu");
+const sourceMenu = $("history-source-picker");
+const zoneMenu = $("zone-picker");
+const pickers = [...document.querySelectorAll("details.picker")];
 const regionNames =
   "广东 北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆 香港 澳门 台湾".split(
     " "
@@ -285,14 +351,35 @@ $("region-options").onclick = (event) => {
   regionChosen = true;
   region = button.textContent;
   zoneIndex = 0;
-  if (national) setRegion(true);
+  if (national) {
+    selectMacauHistory(selected);
+    setRegion(true);
+  }
   else markRegion();
   closePicker(regionMenu);
 };
-$("zone").onchange = event => {
-  zoneIndex = Number(event.target.value);
-  setRegion(true);
-};
+for (const menu of [sourceMenu, zoneMenu].filter(Boolean)) {
+  menu.addEventListener("click", event => {
+    const option = event.target.closest("button");
+    if (!option) return;
+    if (menu === sourceMenu) sourceMode = option.value;
+    else zoneIndex = Number(option.value);
+    closePicker(menu);
+    setRegion(true);
+  });
+  menu.addEventListener("keydown", event => {
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const options = [...menu.querySelectorAll("button")];
+    const index = options.indexOf(document.activeElement);
+    menu.open = true;
+    let next = options.find(button => button.getAttribute("aria-pressed") === "true");
+    if (event.key === "Home") next = options[0];
+    else if (event.key === "End") next = options.at(-1);
+    else if (index >= 0) next = options[(index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length];
+    next.focus();
+  });
+}
 let pickerMonth;
 function showPickerMonth(day) {
   pickerMonth = day.slice(0, 7) + "-01";
@@ -330,13 +417,13 @@ $("picker-days").onclick = (event) => {
 };
 $("picker-today").onclick = () => pickDate(today);
 document.addEventListener("click", (event) => {
-  for (const menu of [dateMenu, regionMenu]) {
+  for (const menu of pickers) {
     if (menu.open && !menu.contains(event.target)) menu.open = false;
   }
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
-  for (const menu of [dateMenu, regionMenu]) if (menu.open) closePicker(menu);
+  for (const menu of pickers) if (menu.open) closePicker(menu);
 });
 function renderFuels() {
   $("fuels").innerHTML = grades
@@ -378,14 +465,16 @@ $("date").onkeydown = (e) => {
     applyTypedDate();
   }
 };
-$("month").onclick = () => {
-  annual = false;
-  render();
-};
-$("year").onclick = () => {
-  annual = true;
-  render();
-};
+if (!annualOnly) {
+  $("month").onclick = () => {
+    annual = false;
+    render();
+  };
+  $("year").onclick = () => {
+    annual = true;
+    render();
+  };
+}
 $("today").onclick = () => go(today, true);
 $("prev").onclick = () => move(-1);
 $("next-period").onclick = () => move(1);

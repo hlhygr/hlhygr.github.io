@@ -1,8 +1,8 @@
 import {
-  $, active, currency, dot, go, label, last, model, place, region, render,
-  renderRecords, selected, shift, startPage, stepPath, tablePrice, today, visible,
+  $, active, currency, dot, go, label, model, place, region, render,
+  renderRecords, selected, shift, startPage, tablePrice, today, visible,
   zoneInfo,
-} from "./viewer.js?v=d36bcace82";
+} from "./viewer.js?v=f7c3269bf2";
 let chartPeriod = "";
 let chartHasPlayed = false;
 const chartEntrance = new IntersectionObserver((entries) => {
@@ -14,121 +14,87 @@ const chartEntrance = new IntersectionObserver((entries) => {
     }
   }
 });
-function renderChart(start, end, events) {
+function renderDateTicks(axis, events, x, width, y) {
+  // All dates use ten characters in the chart's monospace font.
+  const labelWidth = axis.firstElementChild.getBBox().width;
+  const half = labelWidth / 2;
+  const center = i => Math.min(width - half, Math.max(half, x(i)));
+  const last = events.length - 1;
+  const spacing = labelWidth + 8;
+  let intervals = Math.min(last, Math.floor((center(last) - center(0)) / spacing));
+  let ticks = [0];
+  for (; intervals >= 1; intervals--) {
+    ticks = Array.from({length: intervals + 1}, (_, i) => Math.round(last * i / intervals));
+    if (ticks.every((tick, i) => i === 0 || center(tick) - center(ticks[i - 1]) >= spacing)) break;
+  }
+  axis.innerHTML = ticks.map(i => `<text x="${center(i)}" y="${y}">${events[i].day}</text>`).join("");
+}
+function renderChart(start, end, events, current) {
   chartEntrance.disconnect();
-  const stop = end < last ? end : last;
-  const days = [];
-  for (let d = start; d <= stop; d = shift(d, 1)) days.push(d);
-  const series = visible().map((g) => ({
+  const series = visible().map(g => ({
     g,
-    values: days.map((d) => model.price(d, g.id)),
+    values: events.map(e => e.day <= today ? model.price(e.start, g.id) : null),
   }));
-  const nums = series.flatMap((s) => s.values.filter((v) => v != null));
-  const future = days.findIndex(d => d > today);
-  const hasFuturePrice = future >= 0 && series.some(s => s.values.slice(future).some(v => v != null));
-  $("chart-label").textContent = "生效价格 · " + currency() + "/L" +
-    (hasFuturePrice ? " · 虚线为已知执行价" : "") + (nums.length ? " · 点选曲线查看当日价格" : "");
-  $("history-date").textContent = selected + " · " + place();
-  $("history-prev").disabled = selected <= start || !active.size;
-  $("history-next").disabled = selected >= stop || !active.size;
-  $("legend").innerHTML = series.map(({g}) => {
-    const price = model.price(selected, g.id);
-    const value = selected > today && price == null ? "待公布" : tablePrice(price, selected);
+  const nums = series.flatMap(s => s.values.filter(v => v != null));
+  const index = events.indexOf(current);
+  $("chart-label").textContent = `共 ${events.length} 轮 · 每轮生效价 · ${currency()}/L`;
+  $("all-dates").disabled = !nums.length || events.length < 2;
+  $("history-date").textContent = current ? `${current.day} · 第 ${index + 1} 轮 · ${label(current)} · ${place()}` : "暂无调价记录";
+  $("history-prev").disabled = index <= 0;
+  $("history-next").disabled = index < 0 || index >= events.length - 1;
+  $("history-prev").onclick = () => go(events[index - 1]?.day);
+  $("history-next").onclick = () => go(events[index + 1]?.day);
+  $("legend").innerHTML = current ? series.map(({g, values}) => {
+    const value = current.day > today ? "待公布" : tablePrice(values[index], current.start);
     return '<span>' + dot(g) + g.name + '<b>' + value + '</b></span>';
-  }).join("");
+  }).join("") : "";
   if (!nums.length) {
     chartPeriod = "";
-    $("chart").innerHTML = '<p class="empty">当前范围暂无可绘制的生效价。</p>';
+    $("chart").innerHTML = '<p class="empty">' +
+      (active.size ? "本年所选油品暂无可绘制的报价。" : "请选择要查看的油品。") + '</p>';
     return;
   }
-  const W = Math.max(320, $("chart").clientWidth),
-    H = 215,
-    L = 38,
-    R = W - 18;
+  const expanded = $("all-dates").checked && !$("all-dates").disabled;
+  const W = Math.max(280, $("chart").clientWidth, expanded ? 96 * events.length + 56 : 0);
+  const H = 215, L = 38, R = W - 18;
   const lo = Math.floor((Math.min(...nums) - 0.12) * 2) / 2,
     hi = Math.ceil((Math.max(...nums) + 0.12) * 2) / 2;
-  const total = Math.round((Date.parse(end) - Date.parse(start)) / 86400000);
-  const x = (i) => L + (i / total) * (R - L),
-    y = (v) => H - 28 - ((v - lo) / (hi - lo)) * (H - 50);
+  const lastIndex = events.length - 1;
+  const x = i => lastIndex ? L + (i / lastIndex) * (R - L) : (L + R) / 2;
+  const y = v => H - 28 - ((v - lo) / (hi - lo)) * (H - 50);
   let svg = "";
   for (let i = 0; i <= 4; i++) {
     const v = lo + ((hi - lo) * i) / 4;
-    svg +=
-      '<path d="M' +
-      L +
-      " " +
-      y(v) +
-      "H" +
-      R +
-      '" stroke="#dad7ce" stroke-dasharray="3 4"/><text x="1" y="' +
-      (y(v) + 4) +
-      '">' +
-      v.toFixed(2) +
-      "</text>";
+    svg += `<path d="M${L} ${y(v)}H${R}" stroke="#dad7ce" stroke-dasharray="3 4"/>
+      <text x="1" y="${y(v) + 4}">${v.toFixed(2)}</text>`;
   }
-  for (const { g, values } of series) {
-    const history = future < 0 ? values : values.slice(0, future);
-    const path = stepPath(history, x, y);
-    if (path) svg += `<path class="trend-line" fill="none" stroke="${g.color}" stroke-width="2.4" d="${path}"/>`;
-    if (future >= 0 && values.slice(future).some(v => v != null)) {
-      const from = Math.max(0, future - 1);
-      const extension = stepPath(values.slice(from), i => x(i + from), y, false);
-      svg += `<path class="cycle-line" fill="none" stroke="${g.color}" stroke-width="2.4" stroke-dasharray="5 4" d="${extension}"/>`;
-    }
+  for (const {g, values} of series) {
+    let path = "";
+    values.forEach((v, i) => {
+      if (v == null) return;
+      const continuous = i > 0 && values[i - 1] != null && model.price(shift(events[i].start, -1), g.id) != null;
+      path += continuous ? `H${x(i)}V${y(v)}` : `M${x(i)} ${y(v)}`;
+      svg += `<circle cx="${x(i)}" cy="${y(v)}" r="2.3" fill="${g.color}"/>`;
+    });
+    svg += `<path class="trend-line" fill="none" stroke="${g.color}" stroke-width="2.4" d="${path}"/>`;
   }
-  const intervals = Math.min(4, Math.max(1, Math.floor((R - L) / 100)));
-  for (let i = 0; i <= intervals; i++) {
-    const idx = Math.round((total * i) / intervals);
-    svg +=
-      '<text x="' +
-      x(idx) +
-      '" y="' +
-      (H - 4) +
-      '" text-anchor="' +
-      (i === intervals ? "end" : i === 0 ? "start" : "middle") +
-      '">' +
-      shift(start, idx) +
-      "</text>";
+  svg += `<g class="date-ticks" text-anchor="middle"><text>${events[0].day}</text></g>`;
+  svg += `<path d="M${x(index)} 20V${H - 28}" stroke="#777268" stroke-dasharray="3 3"/>`;
+  events.forEach((e, i) => {
+    svg += `<path class="round-tick" d="M${x(i)} ${H - 27}v5" stroke="currentColor"/>`;
+    const left = i ? x(i - 0.5) : 0, right = i < lastIndex ? x(i + 0.5) : W;
+    svg += `<rect data-history-day="${e.day}" x="${left}" y="12" width="${right - left}" height="${H - 12}"
+      fill="transparent" tabindex="0" role="button" aria-pressed="${i === index}" aria-label="${e.day} ${label(e)}">
+      <title>${e.day} ${label(e)}</title></rect>`;
+  });
+  $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="font:11px monospace;fill:#666;${expanded ? `min-width:${W}px` : ""}" aria-label="各轮调价生效价">${svg}</svg>`;
+  renderDateTicks($("chart").querySelector(".date-ticks"), events, x, W, H - 4);
+  if (expanded) {
+    const chart = $("chart");
+    const point = x(index);
+    if (point < chart.scrollLeft || point > chart.scrollLeft + chart.clientWidth)
+      chart.scrollLeft = point - chart.clientWidth / 2;
   }
-  const index = (Date.parse(selected) - Date.parse(start)) / 86400000;
-  if (selected <= today || series.some(s => s.values[index] != null)) svg += `<path d="M${x(index)} 24V${H - 28}" stroke="#777268" stroke-dasharray="3 3"/>`;
-  // Each hit area covers half the distance to the adjacent daily ticks.
-  for (let i = 0; i < days.length; i++) {
-    if (days[i] > today && !series.some(s => s.values[i] != null)) continue;
-    const left = x(Math.max(0, i - 0.5));
-    const right = x(Math.min(total, i + 0.5));
-    svg += `<rect data-history-day="${days[i]}" x="${left}" y="24" width="${right - left}" height="${H - 52}" fill="transparent"><title>${days[i]}</title></rect>`;
-  }
-  for (const e of events) {
-    const i = Math.round((Date.parse(e.day) - Date.parse(start)) / 86400000);
-    if (i < 0 || i > total || !active.size) continue;
-    svg +=
-      '<g data-record="' +
-      e.day +
-      "-" +
-      Number(e.official) +
-      '" tabindex="0" role="button" aria-label="' +
-      e.day +
-      " " +
-      label(e) +
-      '"><title>' +
-      e.day +
-      " " +
-      label(e) +
-      '</title><rect x="' +
-      (x(i) - 5) +
-      '" y="0" width="10" height="24" fill="transparent"/><circle cx="' +
-      x(i) +
-      '" cy="12" r="3" fill="#86622f"/></g>';
-  }
-  $("chart").innerHTML =
-    '<svg viewBox="0 0 ' +
-    W +
-    " " +
-    H +
-    '" style="font:11px monospace;fill:#666" aria-label="各油品生效价阶梯趋势">' +
-    svg +
-    "</svg>";
   const periodKey = [region, zoneInfo()?.name, start, end, ...active].join("/");
   if (chartPeriod !== periodKey || !chartHasPlayed) {
     chartPeriod = periodKey;
@@ -136,24 +102,19 @@ function renderChart(start, end, events) {
     chartEntrance.observe($("chart").firstElementChild);
   }
 }
-$("history-prev").onclick = () => go(shift(selected, -1));
-$("history-next").onclick = () => go(shift(selected, 1));
-
 function chartAction(evt) {
   const day = evt.target.closest("[data-history-day]")?.dataset.historyDay;
-  if (day) {
-    go(day);
-    return;
-  }
-  const key = evt.target.closest("[data-record]")?.dataset.record;
-  if (!key) return;
-  go(key.slice(0, 10));
-  const record = $("r-" + key);
-  record.open = true;
-  record.scrollIntoView({ block: "center" });
-  record.querySelector("summary").focus({ preventScroll: true });
+  if (!day) return;
+  go(day);
+  if (evt.type === "keydown") $("chart").querySelector(`[data-history-day="${day}"]`)?.focus();
 }
 $("chart").onclick = chartAction;
+let scrollIdleTimer;
+$("chart").addEventListener("scroll", ({ currentTarget: chart }) => {
+  chart.classList.add("is-scrolling");
+  clearTimeout(scrollIdleTimer);
+  scrollIdleTimer = setTimeout(() => chart.classList.remove("is-scrolling"), 650);
+}, { passive: true });
 $("chart").onkeydown = (e) => {
   if (e.key === "Enter" || e.key === " ") {
     e.preventDefault();
@@ -175,12 +136,12 @@ if (entryFilters.has("region") && referrer && referrer.origin === calendarURL.or
   });
 }
 function renderHistory(start, end, events) {
-  renderChart(start, end, events);
-  const records = events.filter(e => e.day === selected);
-  $("rounds").hidden = !records.length;
-  renderRecords(records, selected);
+  const current = events.findLast(e => e.day <= selected) || events[0];
+  renderChart(start, end, events, current);
+  renderRecords(events, current?.day);
 }
 await startPage(renderHistory, "成品油历史报价");
+$("all-dates").onchange = () => { if (model) render(); };
 let size = 0;
 new ResizeObserver((entries) => {
   const width = entries[0].contentRect.width;

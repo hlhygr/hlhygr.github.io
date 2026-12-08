@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f9f8f4" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>每升 · 油价日历</title>
-    <link rel="stylesheet" href="./style.css?v=924b3c5e63" />
-    <script type="module" src="./app.js?v=7b26da35bf"></script>
+    <link rel="stylesheet" href="./style.css?v=d0d7c5f5a1" />
+    <script type="module" src="./app.js?v=933314e827"></script>
   </head>
   <body>
     <header>
@@ -33,7 +33,10 @@
           <div class="eyebrow" id="edition"></div>
           <h1>油价日历<span>。</span></h1>
           <p id="description">广东成品油价格与历次调价记录</p>
-          <label id="zone-picker" hidden><span id="zone-label">价区</span> <select id="zone"></select></label>
+          <details class="picker quote-picker" id="zone-picker" hidden>
+            <summary><span id="zone-label">价区</span><strong class="quote-value"></strong><span class="chevron" aria-hidden="true"></span></summary>
+            <div class="picker-panel quote-options" role="group" aria-labelledby="zone-label"></div>
+          </details>
           <small id="scope-note"></small>
         </div>
         <div class="ticket" id="next"></div>

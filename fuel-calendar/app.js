@@ -5,7 +5,7 @@ import {
   money, national, place, region, render, renderRecords, selected, shift, sourceName,
   stepPath, today, visible, zoneInfo, amount, tone, monthStart, monthEnd, currency,
   dot, filterParams, startPage,
-} from "./viewer.js?v=d36bcace82";
+} from "./viewer.js?v=f7c3269bf2";
 function priceHistory(grade) {
   if (selected > today) return "";
   const from = shift(selected, -29);
