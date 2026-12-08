@@ -1,14 +1,14 @@
 import { forecastFor, refreshForecast, showForecast, showForecastReview } from "./forecast.js?v=c2999fb9a5";
-import { previewPrices, website } from "./share.js?v=7377459e38";
+import { previewPrices, website } from "./share.js?v=709729420c";
 import {
   $, guangdong, active, annual, converted, data, eventsOn, exchange, first, label, last, model,
-  money, national, place, region, render, renderRecords, selected, shift, sourceName,
+  money, national, place, region, renderRecords, selected, shift, sourceName,
   stepPath, today, visible, zoneInfo, amount, tone, monthStart, monthEnd, currency,
-  dot, filterParams, startPage, readPreference, writePreference,
-} from "./viewer.js?v=c642dd30c5";
+  dot, representativeGrade, shortName, setRegion, beijingDate, filterParams, startPage, readPreference, writePreference,
+} from "./viewer.js?v=55c1b4adf8";
 function priceHistory(grade) {
-  if (selected > today) return "";
-  const from = shift(selected, -29);
+  const end = selected > today ? today : selected;
+  const from = shift(end, -29);
   const values = Array.from({ length: 30 }, (_, i) => {
     const day = shift(from, i);
     return day < first ? null : model.price(day, grade.id);
@@ -22,7 +22,8 @@ function priceHistory(grade) {
     (i) => 2 + i * 4,
     (v) => (high === low ? 12 : 22 - ((v - low) / (high - low)) * 20)
   );
-  return `<figure class="price-history"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${grade.name}近30日走势"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>近 30 日走势</figcaption></figure>`;
+  const caption = "近 30 日走势" + (selected > today ? " · 截至 " + end : "");
+  return `<figure class="price-history"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${grade.name}，${caption}"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>${caption}</figcaption></figure>`;
 }
 const volume = $("litres");
 const savedLitres = readPreference("litres");
@@ -36,6 +37,21 @@ volume.oninput = () => {
 };
 volume.onchange = () => { if (!volume.validity.valid) volume.value = litres; };
 volume.onblur = volume.onchange;
+const volumeMenu = $("volume-menu");
+function markVolume() {
+  for (const button of volumeMenu.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", Number(button.value) === litres);
+  }
+}
+volumeMenu.ontoggle = markVolume;
+volumeMenu.onclick = event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  volume.value = button.value;
+  volume.dispatchEvent(new Event("input"));
+  volumeMenu.open = false;
+  volumeMenu.querySelector("summary").focus();
+};
 
 function roundDelta(id) {
   const price = model.price(selected, id);
@@ -78,7 +94,7 @@ function renderPrices() {
           sourceName(g.id) +
           "</small>" +
           (converted(v, fx) ? "<small>" + converted(v, fx) + "</small>" : "") +
-          (delta == null ? "" : '<small class="round-cost">较上一轮 ' + amount(delta) + '</small><small>' +
+          (delta == null ? "" : `<small class="round-cost ${tone(delta)}">较上一轮 ` + amount(delta) + `</small><small class="${tone(delta)}">` +
             tankDifference(delta) + '</small>') +
           priceHistory(g) +
           "</article>"
@@ -127,24 +143,25 @@ function renderPrices() {
     .join("") + (latest && selected > latest && latest >= first
       ? '<button class="recent-price" data-day="' + latest + '">查看 ' + latest + ' 报价 ↗</button>' : "");
 }
-function renderGrid(forecast) {
+function renderGrid(forecast, periodEvents, currentDay) {
   if (annual) {
-    $("grid").innerHTML =
-      '<div class="years">' +
-      Array.from({ length: 12 }, (_, i) => {
-        const day =
-          selected.slice(0, 4) + "-" + String(i + 1).padStart(2, "0") + "-01";
-        return (
-          '<button data-month="' +
-          day +
-          '" ' +
-          (day > last ? "disabled" : "") +
-          ">" +
-          day.slice(0, 7) +
-          " ↗</button>"
-        );
-      }).join("") +
-      "</div>";
+    const grade = representativeGrade(visible());
+    const mainland = currency() === "¥";
+    const months = Array.from({length: 12}, (_, i) => {
+      const month = selected.slice(0, 4) + "-" + String(i + 1).padStart(2, "0");
+      const start = month + "-01", end = monthEnd(start);
+      const count = periodEvents.filter(e => e.day.startsWith(month) && (!mainland || e.official)).length;
+      const isCurrent = currentDay.startsWith(month);
+      const countText = count ? count + (mainland ? " 个调价窗口" : " 条报价记录") : "暂无记录";
+      let quote = "";
+      if (grade && start <= currentDay) {
+        const value = model.price(isCurrent ? currentDay : end, grade.id);
+        if (value != null) quote = `<small>${shortName(grade)} ${isCurrent ? "今日" : "月末"} ${money(value)}</small>`;
+      }
+      return `<button data-month="${start}" ${start > last ? "disabled" : ""} ${isCurrent ? 'aria-current="date"' : ""}>
+        <b>${month} ↗</b><span>${countText}</span>${quote}</button>`;
+    });
+    $("grid").innerHTML = '<div class="years">' + months.join("") + "</div>";
     return;
   }
   const start = monthStart(),
@@ -166,7 +183,7 @@ function renderGrid(forecast) {
             '<span class="amount ' +
             tone(delta) +
             '">' +
-            g.name.replace(" 号汽油", "#").replace(" 号柴油", "#柴油") +
+            shortName(g) +
             " " +
             amount(delta) +
             "</span>";
@@ -177,7 +194,7 @@ function renderGrid(forecast) {
       (forecastDay ? '<div class="forecast-cell">' : "") +
       '<button class="day ' +
         (events.length ? "event" : "") +
-        '" data-day="' +
+        '" ' + (day === currentDay ? 'aria-current="date" title="今天" ' : '') + 'data-day="' +
         day +
         '" aria-label="' +
         day +
@@ -189,7 +206,8 @@ function renderGrid(forecast) {
         day.slice(8) +
         lines +
         "</button>" +
-        (forecastDay ? '<a href="#forecast" aria-label="查看本轮调价预测">' + forecast.result + ' ↗</a></div>' : "")
+        (forecastDay ? `<a href="#forecast" aria-label="查看本轮调价预测：${forecast.result}">
+          <span class="full-result">${forecast.result}</span><span class="short-result">${forecast.result.includes("待") ? "待定" : forecast.result.replace("预计", "")}</span> ↗</a></div>` : "")
     );
   }
   while (cells.length % 7) cells.push('<div class="blank"></div>');
@@ -200,8 +218,11 @@ function renderGrid(forecast) {
     cells.join("") +
     "</div>";
 }
-function beijingDate() {
-  return new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Shanghai"}).format(new Date());
+function windowCountdown(windowDay, now) {
+  const days = (Date.parse(windowDay) - Date.parse(now)) / 86400000;
+  if (days === 0) return "预计今晚 24:00";
+  if (days === 1) return "还有 1 天 · 预计明晚 24:00";
+  return "还有 " + days + " 天 · " + (days === 2 ? "预计后天" : "预计窗口日") + " 24:00";
 }
 function currentWindow(day) {
   if (currency() !== "¥") return;
@@ -237,8 +258,14 @@ function renderCalendar(start, end, events) {
   $("next").innerHTML = next
     ? "<span>下一次调价窗口</span><b>" +
       next.day +
-      "</b><small>预计 24:00 · 待公布</small>"
+      "</b><small>" + windowCountdown(next.day, day) + " · 待公布</small>"
     : currency() === "¥" ? "<span>下一次调价窗口</span><b>待公布</b>" : "<span>下一次调价</span><b>以当地公告为准</b>";
+  if (forecast) {
+    const jump = document.createElement("a");
+    jump.href = "#forecast";
+    jump.textContent = forecast.result + " ↗";
+    $("next").append(jump);
+  }
   if (next) {
     const link = document.createElement("a");
     link.href = calendarDownload(next.day);
@@ -248,19 +275,23 @@ function renderCalendar(start, end, events) {
     $("next").append(link);
   }
   renderPrices();
-  renderGrid(forecast);
+  renderGrid(forecast, events, day);
   renderRecords(events, selected);
   $("history-link").href = "./history.html?" + filterParams();
 }
 $("share-price").onclick = () => {
-  const rows = visible().map((grade) => ({
-    name: grade.name,
-    color: grade.color,
-    source: sourceName(grade.id),
-    converted: converted(model.price(selected, grade.id), exchange(selected)),
-    price: money(model.price(selected, grade.id)),
-    difference: tankDifference(roundDelta(grade.id)),
-  }));
+  const rows = visible().map(grade => {
+    const delta = roundDelta(grade.id);
+    return {
+      name: grade.name,
+      color: grade.color,
+      source: sourceName(grade.id),
+      converted: converted(model.price(selected, grade.id), exchange(selected)),
+      price: money(model.price(selected, grade.id)),
+      difference: tankDifference(delta),
+      tone: tone(delta),
+    };
+  });
   const day = beijingDate();
   const next = currentWindow(day);
   previewPrices(selected, rows, next, place(), exchange(selected)?.date, currency() !== "¥", forecastFor(next?.day, day));
@@ -276,13 +307,9 @@ if (location.hash === "#trend") redirectOldChart();
 else {
   await startPage(renderCalendar, "成品油价格与历次调价记录", refreshForecast);
   // Expire the calendar badge in an open tab at Beijing midnight, including after sleep.
-  let renderedDay = beijingDate();
   const checkDay = () => {
     const day = beijingDate();
-    if (day !== renderedDay && model) {
-      renderedDay = day;
-      render();
-    }
+    if (day !== today && model) setRegion(false);
   };
   document.addEventListener("visibilitychange", checkDay);
   function atMidnight() {

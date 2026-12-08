@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f9f8f4" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>每升 · 历史油价</title>
-    <link rel="stylesheet" href="./style.css?v=6168a29a56" />
-    <script type="module" src="./history.js?v=1978db5622"></script>
+    <link rel="stylesheet" href="./style.css?v=8d3a499318" />
+    <script type="module" src="./history.js?v=e07d266e4f"></script>
   </head>
   <body>
     <header>
@@ -21,8 +21,9 @@
             <span id="region-caption">广东</span><span class="chevron"></span>
           </summary>
           <div class="picker-panel regions">
-            <strong>选择地区</strong>
+            <input type="search" id="region-search" aria-label="筛选地区" placeholder="筛选地区" />
             <div id="region-options"></div>
+            <p id="no-regions" hidden>没有匹配的地区</p>
           </div>
         </details>
       </div>

@@ -60,6 +60,13 @@ let data,
 const annualOnly = !$("month");
 const active = new Set(grades.map(g => g.id));
 const visible = () => grades.filter((g) => active.has(g.id));
+function representativeGrade(grades) {
+  return grades.find(g => g.id === "92") || grades[0];
+}
+const shortName = g => g.name.replace(" 号汽油", "#").replace(" 号柴油", "#柴油");
+export function beijingDate() {
+  return new Intl.DateTimeFormat("sv-SE", {timeZone: "Asia/Shanghai"}).format(new Date());
+}
 const monthStart = () => selected.slice(0, 7) + "-01";
 const monthEnd = (day) =>
   new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7), 0))
@@ -129,8 +136,15 @@ function renderRecords(events, openDay) {
       .map((e) => {
         const known =
           e.day <= today && (e.notice || !e.official || e.quoted || data.quotes[e.start]);
-        const rows = visible()
-          .filter((g) => e.ids.includes(g.id))
+        const fuels = visible().filter(g => e.ids.includes(g.id));
+        const grade = annualOnly && representativeGrade(fuels);
+        let summary = "";
+        if (grade && known) {
+          const {delta} = model.comparison(e, grade.id);
+          const change = delta === 0 ? "持平" : amount(delta);
+          summary = '<span class="round-summary ' + tone(delta) + '">' + shortName(grade) + ' ' + change + '</span>';
+        }
+        const rows = fuels
           .map((g) => {
             const { before, after, delta } = model.comparison(e, g.id);
             return (
@@ -168,7 +182,7 @@ function renderRecords(events, openDay) {
           "><summary>" +
           e.day +
           "　" +
-          label(e) +
+          label(e) + summary +
           "</summary>" +
           table +
           "<p>" +
@@ -269,9 +283,7 @@ function renderQuotePicker(menu, options, selectedValue) {
   }));
 }
 function setRegion(resetFuels, initialFuels) {
-  const current = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Shanghai",
-  }).format(new Date());
+  const current = beijingDate();
   if (!selected || selected === today) selected = current;
   today = current;
   const available = archive?.regions[region];
@@ -342,19 +354,32 @@ const dateMenu = $("date-menu");
 const sourceMenu = $("history-source-picker");
 const zoneMenu = $("zone-picker");
 const pickers = [...document.querySelectorAll("details.picker")];
-const regionNames =
-  "广东 北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆 香港 澳门 台湾".split(
-    " "
-  );
-$("region-options").innerHTML = regionNames
-  .map(
-    (name) =>
-      `<button type="button" aria-current="${name === region}">${name}</button>`
-  )
-  .join("");
+const regionGroups = [
+  ["内地", "广东 北京 天津 河北 山西 内蒙古 辽宁 吉林 黑龙江 上海 江苏 浙江 安徽 福建 江西 山东 河南 湖北 湖南 广西 海南 重庆 四川 贵州 云南 西藏 陕西 甘肃 青海 宁夏 新疆"],
+  ["港澳台", "香港 澳门 台湾"],
+];
+function renderRegions() {
+  const query = $("region-search").value.trim();
+  const groups = regionGroups.map(([label, list]) => {
+    const names = list.split(" ").filter(name => name.includes(query) || label.includes(query));
+    if (!names.length) return "";
+    const buttons = names.map(name => `<button type="button" aria-current="${name === region}">${name}</button>`).join("");
+    return `<div class="region-group" role="group" aria-label="${label}"><strong>${label}</strong>${buttons}</div>`;
+  }).join("");
+  $("region-options").innerHTML = groups;
+  $("no-regions").hidden = Boolean(groups);
+}
+renderRegions();
+$("region-search").oninput = renderRegions;
+regionMenu.ontoggle = () => {
+  if (!regionMenu.open && $("region-search").value) {
+    $("region-search").value = "";
+    renderRegions();
+  }
+};
 function markRegion() {
   $("region-caption").textContent = region;
-  for (const button of $("region-options").children)
+  for (const button of $("region-options").querySelectorAll("button"))
     button.setAttribute("aria-current", String(button.textContent === region));
 }
 function closePicker(menu) {
@@ -407,8 +432,11 @@ function showPickerMonth(day) {
   $("picker-next").disabled = end >= last;
   const blanks = (new Date(pickerMonth).getUTCDay() + 6) % 7;
   let days = "<span></span>".repeat(blanks);
+  const current = beijingDate();
   for (let d = pickerMonth; d <= end; d = shift(d, 1)) {
-    days += `<button type="button" data-pick="${d}" aria-label="${d}" aria-pressed="${
+    const isWindow = eventsOn(d).some(e => e.official);
+    const description = [d, d === current ? "今天" : "", isWindow ? "调价窗口" : ""].filter(Boolean).join(" · ");
+    days += `<button type="button" data-pick="${d}" ${isWindow ? 'class="window-day"' : ""} ${d === current ? 'aria-current="date"' : ""} title="${description}" aria-label="${description}" aria-pressed="${
       d === selected
     }" ${d < first || d > last ? "disabled" : ""}>${d.slice(8)}</button>`;
   }
@@ -449,7 +477,7 @@ function renderFuels() {
     (g) =>
       '<label class="chip"><input type="checkbox" value="' +
       g.id +
-      (active.has(g.id) ? '" checked>' : '">') +
+      (active.has(g.id) ? '" checked>' : '">') + dot(g) +
       g.name +
       "</label>"
   )
@@ -520,4 +548,4 @@ export async function startPage(renderer, description, refreshPageData) {
   setInterval(load, 15 * 60 * 1000);
 }
 
-export { $, guangdong, active, annual, converted, currency, data, dot, eventsOn, exchange, first, go, label, last, model, money, national, place, region, render, renderRecords, selected, shift, sourceName, stepPath, tablePrice, today, visible, zoneInfo, amount, tone, monthStart, monthEnd };
+export { representativeGrade, shortName, setRegion, $, guangdong, active, annual, converted, currency, data, dot, eventsOn, exchange, first, go, label, last, model, money, national, place, region, render, renderRecords, selected, shift, sourceName, stepPath, tablePrice, today, visible, zoneInfo, amount, tone, monthStart, monthEnd };

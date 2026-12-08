@@ -5,6 +5,7 @@ const introduction = "在每升，查各地每日油价，回看每一轮涨跌�
 const dialog = document.getElementById("share-preview");
 const image = document.getElementById("share-image");
 const save = document.getElementById("save-image");
+const copy = document.getElementById("copy-image");
 const send = document.getElementById("send-image");
 const status = document.getElementById("share-status");
 let generation = 0;
@@ -25,9 +26,11 @@ function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
   ctx.fillStyle = "#faf9f5";
   ctx.fillRect(0, 0, width, height);
 
-  function text(value, x, y, size, weight = 400, color = "#242421") {
+  const styles = getComputedStyle(document.documentElement);
+  const mono = styles.getPropertyValue("--mono").trim();
+  function text(value, x, y, size, weight = 400, color = "#242421", font = '"PingFang SC", "Microsoft YaHei", sans-serif') {
     ctx.font =
-      weight + " " + size + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+      weight + " " + size + "px " + font;
     ctx.fillStyle = color;
     ctx.fillText(value, x, y);
   }
@@ -39,7 +42,7 @@ function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
   if (logo.complete && logo.naturalWidth) ctx.drawImage(logo, 26, 19, 32, 32);
   text("每升", 62, 44, 21, 700);
   ctx.textAlign = "right";
-  text(day, width - 28, 43, 20, 600);
+  text(day, width - 28, 43, 20, 600, "#242421", mono);
   ctx.textAlign = "left";
   rule(66);
   text(place + "油价", 28, 122, place.length > 9 ? 21 : place.length > 5 ? 28 : 42, 800);
@@ -56,9 +59,12 @@ function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
     text(row.name, 48, y + 32, 21, 650);
     text(row.source, 48, y + 53, 14, 400, "#65645f");
     ctx.textAlign = "right";
-    text(row.price, width - 28, y + (row.converted ? 29 : 39), 27, 650);
-    if (row.converted) text(row.converted, width - 28, y + 53, 15);
-    if (row.difference) text(row.difference, width - 28, y + 75, 15);
+    text(row.price, width - 28, y + (row.converted ? 29 : 39), 27, 650, "#242421", mono);
+    if (row.converted) text(row.converted, width - 28, y + 53, 15, 400, "#65645f", mono);
+    if (row.difference) {
+      const ink = row.tone ? styles.getPropertyValue("--" + row.tone).trim() : "#65645f";
+      text(row.difference, width - 28, y + 75, 15, 500, ink, mono);
+    }
   });
   rule(windowY);
   ctx.textAlign = "left";
@@ -96,6 +102,7 @@ export async function previewPrices(day, rows, nextWindow, place, fxDate, localS
   dialog.showModal();
   image.hidden = true;
   save.hidden = true;
+  copy.hidden = true;
   send.hidden = true;
   status.textContent = "正在生成图片…";
   // Discard an older encoding result if the preview was closed and reopened.
@@ -126,6 +133,8 @@ export async function previewPrices(day, rows, nextWindow, place, fxDate, localS
     save.href = imageURL;
     save.download = currentFile.name;
     save.hidden = false;
+    copy.hidden = !(window.isSecureContext && navigator.clipboard?.write && window.ClipboardItem &&
+      (typeof ClipboardItem.supports !== "function" || ClipboardItem.supports("image/png")));
     send.hidden = !(
       navigator.share && navigator.canShare?.({ files: [currentFile] })
     );
@@ -171,5 +180,16 @@ send.onclick = async () => {
   } catch (error) {
     if (dialog.open && request === generation && error.name !== "AbortError")
       status.textContent = "系统分享暂不可用，可以保存图片后发送。";
+  }
+};
+
+copy.onclick = async () => {
+  if (!currentFile) return;
+  const request = generation;
+  try {
+    await navigator.clipboard.write([new ClipboardItem({"image/png": currentFile})]);
+    if (request === generation) status.textContent = "图片已复制，可以粘贴发送。";
+  } catch {
+    if (request === generation) status.textContent = "未能复制图片，可以保存后发送。";
   }
 };

@@ -6,6 +6,8 @@
   --line: #cac7bd;
   --accent: #e8ab45;
   --accent-soft: #f6e3bb;
+  --positive: #944261;
+  --negative: #25695b;
   --mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
   font: 15px/1.5 "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
@@ -276,6 +278,7 @@ section[id] {
   background: #eeede6;
 }
 .days {
+  grid-auto-rows: 1fr;
   border-left: 1px solid var(--line);
   border-top: 1px solid var(--line);
 }
@@ -302,7 +305,7 @@ section[id] {
   background: #faf0dc;
 }
 .day[aria-pressed="true"] {
-  background: var(--accent);
+  background: var(--accent-soft);
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 .day em {
@@ -334,7 +337,7 @@ section[id] {
   border-color: var(--ink);
   background: var(--accent-soft);
 }
-.date-toggle input {
+.chip input {
   appearance: none;
   display: grid;
   place-content: center;
@@ -345,8 +348,8 @@ section[id] {
   background: var(--paper);
   cursor: inherit;
 }
-.date-toggle input:checked { background: var(--accent); }
-.date-toggle input:checked::after {
+.chip input:checked { background: var(--accent); }
+.chip input:checked::after {
   content: "";
   width: 4px;
   height: 8px;
@@ -361,8 +364,8 @@ section[id] {
   cursor: default;
 }
 @media (forced-colors: active) {
-  .date-toggle input { appearance: auto; }
-  .date-toggle input:checked::after { content: none; }
+  .chip input { appearance: auto; }
+  .chip input:checked::after { content: none; }
 }
 #chart { overflow-x: auto; }
 .chart-toolbar:has(#all-dates:checked:enabled) + #chart {
@@ -419,11 +422,11 @@ section[id] {
 .record[open] {
   padding-bottom: 12px;
 }
-.positive {
-  color: #944261;
+.positive, .quote small.positive {
+  color: var(--positive);
 }
-.negative {
-  color: #25695b;
+.negative, .quote small.negative {
+  color: var(--negative);
 }
 .years {
   display: grid;
@@ -492,11 +495,19 @@ footer b {
     font-size: 20px;
   }
   #prices {
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    border-inline: 1px solid var(--line);
+    background: var(--line);
   }
+  #prices .empty { flex: 1; margin: 0; background: var(--paper); }
   .quote {
-    padding: 8px 5px;
-    border-bottom: 1px solid var(--line);
+    flex: 1 1 calc((100% - 2px) / 3);
+    min-width: 0;
+    padding: 9px;
+    border: 0;
+    background: var(--paper);
     font-size: 12px;
   }
   .quote strong {
@@ -628,10 +639,11 @@ footer b {
 .regions {
   width: min(316px, calc(100vw - 32px));
 }
+#region-search { width: 100%; font: inherit; padding: 5px 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 3px; }
+.region-group { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.region-group + .region-group { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
+.region-group strong { grid-column: 1 / -1; font-size: 12px; }
 #region-options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
   margin-top: 8px;
   overflow-y: auto;
   max-height: min(320px, 52vh);
@@ -834,6 +846,7 @@ figure.price-history {
 }
 
 @media (max-width: 600px) {
+  .quote { flex-basis: calc((100% - 1px) / 2); }
   .hero {
     flex-wrap: wrap;
   }
@@ -883,11 +896,11 @@ figure.price-history {
 .record td small { display: block; color: var(--muted); font-weight: normal }
 .recent-price { margin-block: .4rem }
 
-.forecast-link { display: inline-block; margin-bottom: 12px; font-size: 14px; }
+.forecast-link { display: inline-block; margin: 0 1em 12px 0; font-size: 14px; }
 .forecast-link[hidden] { display: none; }
 .forecast-cell { display: flex; flex-direction: column; background: #faf0dc; border: solid var(--line); border-width: 0 1px 1px 0; }
 .forecast-cell .day { border: 0; flex: 1; width: 100%; }
-.forecast-cell a { padding: 4px; font-size: 11px; color: #694716; }
+.forecast-cell a { padding: 4px; white-space: nowrap; font-size: 11px; color: #694716; }
 #forecast { border-block: 1px solid var(--line); padding: 20px 0; }
 #forecast .heading { margin-top: 6px; }
 #forecast h3 { font-size: 16px; }
@@ -901,7 +914,69 @@ figure.price-history {
 
 .volume-control { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; }
 .volume-control input { width: 5em; height: 34px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); font-family: var(--mono); }
-.quote .round-cost { margin-top: 8px; color: var(--ink); }
+.quote .round-cost { margin-top: 8px; font-weight: 600; }
 .ticket a { display: inline-block; margin-top: 6px; font-size: 13px; }
 #forecast-review { margin: 12px 0 24px; font-size: 14px; }
 #forecast-review summary { cursor: pointer; font-weight: 600; }
+
+#fuels .dot { margin: 0; }
+.record :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.round-summary { float: right; margin-left: 8px; font: 12px/1.8 var(--mono); }
+.record summary::after { content: ""; display: block; clear: both; }
+.legend-change { display: block; font-variant-numeric: tabular-nums; }
+.selected-point { stroke: var(--paper); stroke-width: 1.6px; }
+@media (hover: hover) {
+  #chart [data-history-day]:hover { fill: rgb(121 100 54 / 10%); }
+}
+#chart [data-history-day]:focus-visible { fill: rgb(121 100 54 / 12%); outline-offset: -2px; }
+.years button { display: grid; align-content: start; gap: 3px; padding: 9px; min-width: 0; }
+.years button b { font: 600 13px/1.5 var(--mono); }
+.years button :is(span, small) { font-size: 12px; color: var(--muted); }
+.years button[aria-current="date"] { border-color: var(--ink); background: var(--accent-soft); }
+.day, .mini-days button { position: relative; }
+.day[aria-current="date"]::before, .mini-days [aria-current="date"]::before {
+  content: ""; position: absolute; top: 4px; right: 4px; width: 5px; height: 5px;
+  border-radius: 50%; background: var(--ink);
+}
+.mini-days .window-day::after {
+  content: ""; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+  width: 5px; height: 5px; border: 1px solid #875a17; border-radius: 50%; background: var(--accent);
+}
+.mini-days button[aria-pressed="true"] { background: var(--accent-soft); }
+.ticket a + a { margin-left: 12px; }
+.volume-control label { display: inline-flex; gap: 4px; align-items: center; }
+#volume-menu summary { gap: 4px; padding: 4px 6px; }
+#volume-menu .quote-options { left: auto; right: 0; }
+.short-result { display: none; }
+@media (max-width: 600px) {
+  .forecast-cell .full-result { display: none; }
+  .forecast-cell .short-result { display: inline; }
+  .forecast-cell a { padding-inline: 2px; font-size: 10px; }
+}
+@media (max-width: 900px) {
+  #sources-heading { border-top: 1px solid var(--line); padding-top: 14px; }
+}
+@media (min-width: 901px) {
+  .forecast-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+    margin-top: 18px;
+  }
+  .forecast-copy h3:first-child, #sources-heading { margin-top: 0; }
+  .forecast-copy p { max-width: 42em; line-height: 1.75; }
+  .forecast-references {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 260px;
+    padding-left: 24px;
+    border-left: 1px solid var(--line);
+  }
+  #forecast-sources {
+    overflow-y: auto;
+    margin: 0 0 12px;
+    padding-right: 12px;
+    overflow-wrap: anywhere;
+  }
+}
