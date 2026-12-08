@@ -1,5 +1,5 @@
-import { forecastFor, refreshForecast, showForecast } from "./forecast.js?v=4a23021651";
-import { previewPrices } from "./share.js?v=02bfce221b";
+import { forecastFor, refreshForecast, showForecast } from "./forecast.js?v=cae0e6449d";
+import { previewPrices } from "./share.js?v=fb572ae8a9";
 import {
   $, guangdong, active, annual, converted, data, eventsOn, exchange, first, label, last, model,
   money, national, place, region, render, renderRecords, selected, shift, sourceName,

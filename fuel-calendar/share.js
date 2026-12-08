@@ -1,4 +1,4 @@
-import { disclaimer } from "./forecast.js?v=4a23021651";
+import { disclaimer } from "./forecast.js?v=cae0e6449d";
 // The printed address must also work for someone receiving an image from a local preview.
 const website = "https://hlhygr.github.io/fuel-calendar/";
 const introduction = "在每升，查各地每日油价，回看每一轮涨跌。";

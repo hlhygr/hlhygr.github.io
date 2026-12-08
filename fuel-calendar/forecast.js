@@ -15,6 +15,24 @@ export function forecastFor(windowDay, today) {
   const estimates = snapshot.estimates.filter(s => s.date <= today && Number.isFinite(s.yuanPerTon))
     .sort((a, b) => b.date.localeCompare(a.date));
   if (!estimates.length) return;
+  const saved = snapshot.assessment;
+  let assessment;
+  if (saved && saved.asOf <= today && snapshot.updatedAt?.slice(0, 10) <= today) {
+    const {marketFact, ...judgment} = saved;
+    const sources = [...estimates, ...snapshot.context.filter(s => s.date <= today)];
+    if (marketFact && snapshot.market) sources.push({...snapshot.market, fact: marketFact});
+    assessment = {...judgment, sources};
+  } else {
+    assessment = assessLegacySnapshot(snapshot, estimates, today);
+  }
+  const isoTime = snapshot.updatedAt;
+  const updateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\+08:00$/.test(isoTime)
+    ? isoTime.slice(0, 16).replace("T", " ") : "";
+  return {...assessment, windowDay, updateTime};
+}
+
+// Compatibility for published snapshots created before forecast.py stored its assessment.
+function assessLegacySnapshot(data, estimates, today) {
   const latest = estimates.filter(s => s.date === estimates[0].date);
   const directions = new Set(latest.map(s => Math.abs(s.yuanPerTon) < 50 ? "持平" : s.yuanPerTon > 0 ? "上调" : "下调"));
   const result = directions.size > 1 ? "涨跌待定" : "预计" + [...directions][0];
@@ -23,9 +41,9 @@ export function forecastFor(windowDay, today) {
     (directions.size > 1 ? "按每吨 50 元的调价门槛判断，各方测算指向不同结果。" :
       directions.has("持平") ? "幅度低于每吨 50 元的调价门槛，本轮倾向于维持原价。" :
       "幅度已达到每吨 50 元的调价门槛，剩余计价日仍可能改变方向。");
-  const sources = [...estimates, ...snapshot.context.filter(s => s.date <= today)];
+  const sources = [...estimates, ...data.context.filter(s => s.date <= today)];
   const domesticDate = latest[0].date;
-  const market = snapshot.market;
+  const market = data.market;
   let conclusion = result;
   let asOf = domesticDate;
   let outlook = "境外收盘报道待核实";
@@ -60,10 +78,7 @@ export function forecastFor(windowDay, today) {
   for (const source of sources) {
     if (source.risk) analysis += source.risk;
   }
-  const isoTime = snapshot.updatedAt;
-  const updateTime = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}\+08:00$/.test(isoTime)
-    ? isoTime.slice(0, 16).replace("T", " ") : "";
-  return { result: conclusion, reason, windowDay, asOf, outlook, analysis, sources, updateTime };
+  return {result: conclusion, reason, asOf, outlook, analysis, sources};
 }
 
 export function showForecast(forecast) {
