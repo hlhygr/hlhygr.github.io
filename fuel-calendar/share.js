@@ -1,3 +1,4 @@
+import { disclaimer } from "./forecast.js?v=4a23021651";
 // The printed address must also work for someone receiving an image from a local preview.
 const website = "https://hlhygr.github.io/fuel-calendar/";
 const introduction = "在每升，查各地每日油价，回看每一轮涨跌。";
@@ -10,12 +11,12 @@ let generation = 0;
 let currentFile;
 let imageURL;
 
-function drawCard(day, rows, windowText, place, fxDate) {
+function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
   const canvas = document.createElement("canvas");
   const width = 540;
   const rowHeight = 66;
   const windowY = 154 + rows.length * rowHeight;
-  const footerY = windowY + 56;
+  const footerY = windowY + (forecast ? 150 : pending ? 96 : 56);
   const height = footerY + 120;
   canvas.width = width * 2;
   canvas.height = height * 2;
@@ -60,9 +61,26 @@ function drawCard(day, rows, windowText, place, fxDate) {
   });
   rule(windowY);
   ctx.textAlign = "left";
-  text("下一次调价窗口", 28, windowY + 35, 18, 600);
+  text("当前下一次调价窗口", 28, windowY + 35, 18, 600);
   ctx.textAlign = "right";
   text(windowText, width - 28, windowY + 35, 20, 600);
+  if (forecast) {
+    ctx.textAlign = "left";
+    text("内地汽柴油 · " + forecast.result, 28, windowY + 70, 22, 700);
+    ctx.textAlign = "right";
+    text("依据 " + forecast.asOf + " 报道", width - 28, windowY + 70, 14, 400, "#514d44");
+    ctx.textAlign = "left";
+    text(forecast.outlook, 28, windowY + 96, 16, 500);
+    if (forecast.updateTime) {
+      ctx.textAlign = "right";
+      text("更新 " + forecast.updateTime + "（北京时间）", width - 28, windowY + 96, 14, 400, "#514d44");
+      ctx.textAlign = "left";
+    }
+    text(disclaimer, 28, windowY + 125, 16, 500, "#514d44");
+  } else if (pending) {
+    ctx.textAlign = "left";
+    text("调价预测 · 等待本轮报道", 28, windowY + 70, 18);
+  }
   ctx.fillStyle = "#f6e3bb";
   ctx.fillRect(0, footerY, width, height - footerY);
   ctx.textAlign = "left";
@@ -72,7 +90,7 @@ function drawCard(day, rows, windowText, place, fxDate) {
   return canvas;
 }
 
-export async function previewPrices(day, rows, nextWindow, place, fxDate, localSchedule) {
+export async function previewPrices(day, rows, nextWindow, place, fxDate, localSchedule, forecast) {
   releaseImage();
   dialog.showModal();
   image.hidden = true;
@@ -85,7 +103,8 @@ export async function previewPrices(day, rows, nextWindow, place, fxDate, localS
     const windowText = nextWindow
       ? (nextWindow.notice ? "" : "预计 ") + nextWindow.day
       : localSchedule ? "以当地公告为准" : "待公布";
-    const canvas = drawCard(day, rows, windowText, place, fxDate);
+    const pending = Boolean(nextWindow && !forecast);
+    const canvas = drawCard(day, rows, windowText, place, fxDate, forecast, pending);
     const blob = await new Promise((resolve) =>
       canvas.toBlob(resolve, "image/png")
     );
@@ -100,7 +119,7 @@ export async function previewPrices(day, rows, nextWindow, place, fxDate, localS
       " " + place + "生效价，" +
       rows.map((row) => [row.name, row.price, row.converted].filter(Boolean).join(" ")).join("，") +
       "。下一次调价窗口：" +
-      windowText;
+      windowText + (forecast ? "。" + forecast.result + "。" + forecast.outlook + "。" + (forecast.updateTime ? "北京时间更新 " + forecast.updateTime + "。" : "") + disclaimer : pending ? "。调价预测 · 等待本轮报道" : "");
     image.src = imageURL;
     image.hidden = false;
     save.href = imageURL;

@@ -77,6 +77,7 @@ header {
 .mast nav a {
   text-decoration: none;
 }
+.mast nav [aria-current="page"],
 .mast nav a:hover {
   text-decoration: underline;
 }
@@ -313,9 +314,18 @@ section[id] {
   height: auto;
   display: block;
 }
-#legend {
-  font-size: 12px;
+.history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding: 12px 0 8px;
+  font-size: 14px;
 }
+#chart [data-history-day] { cursor: crosshair; }
+#legend { align-items: flex-start; gap: 8px 20px; font-size: 12px; }
+#legend b, #legend small { display: block; }
+#legend small { color: var(--muted); font-weight: normal; }
 .record {
   border-top: 1px solid var(--line);
 }
@@ -474,19 +484,6 @@ footer b {
   .record th {
     padding: 4px 1px;
   }
-  main:has(#month[aria-pressed="true"]) {
-    display: flex;
-    flex-direction: column;
-  }
-  main:has(#month[aria-pressed="true"]) #rounds {
-    order: 1;
-  }
-  main:has(#month[aria-pressed="true"]) #trend {
-    order: 2;
-  }
-  footer {
-    order: 3;
-  }
   .hero h1 span {
     display: none;
   }
@@ -561,6 +558,7 @@ footer b {
   background: var(--paper);
   box-shadow: 3px 3px 0 var(--ink);
 }
+#trend .date-panel { left: 0; right: auto; }
 .regions {
   width: min(316px, calc(100vw - 32px));
 }
@@ -794,3 +792,19 @@ figure.price-history {
 
 .record td small { display: block; color: var(--muted); font-weight: normal }
 .recent-price { margin-block: .4rem }
+
+.forecast-link { display: inline-block; margin-bottom: 12px; font-size: 14px; }
+.forecast-link[hidden] { display: none; }
+.forecast-cell { display: flex; flex-direction: column; background: #faf0dc; border: solid var(--line); border-width: 0 1px 1px 0; }
+.forecast-cell .day { border: 0; flex: 1; width: 100%; }
+.forecast-cell a { padding: 4px; font-size: 11px; color: #694716; }
+#forecast { border-block: 1px solid var(--line); padding: 20px 0; }
+#forecast .heading { margin-top: 6px; }
+#forecast h3 { font-size: 16px; }
+#forecast-sources { padding-left: 1.25em; }
+#forecast-sources li { margin-bottom: 10px; }
+#forecast-sources p { margin: 3px 0; color: var(--muted); }
+
+.forecast-updated { color: var(--muted); font: 12px/1.6 var(--mono); }
+#calendar .forecast-updated { display: inline-block; margin-bottom: 10px; }
+#calendar .forecast-updated[hidden] { display: none; }

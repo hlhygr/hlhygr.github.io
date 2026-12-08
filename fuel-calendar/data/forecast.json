@@ -1,0 +1,53 @@
+{
+  "window": "2026-12-10",
+  "context": [
+    {
+      "date": "2026-12-07",
+      "outlet": "洪观新闻（凤凰网江西刊载）",
+      "title": "油价最新消息：本轮油价大概率不涨，南昌车主不必扎堆加油",
+      "url": "https://jx.ifeng.com/c/8yetVr3lS0B",
+      "fact": "金联创在第七个工作日测得原油变化率为 0.83%，当时对应上调 40 元/吨。"
+    },
+    {
+      "date": "2026-12-08",
+      "outlet": "每日经济新闻",
+      "title": "国际油价集体收跌，布油主力合约跌2.35%",
+      "url": "https://www.nbd.com.cn/articles/2026-12-08/4672212.html",
+      "fact": "2026-12-07 布伦特主力合约收跌 2.35%，报 89.48 美元/桶。这是计价期内的市场背景。"
+    },
+    {
+      "date": "2026-12-02",
+      "outlet": "美联社（AP）",
+      "title": "Oil is still flowing from the Mideast. But the situation is fragile and vulnerable to escalation",
+      "url": "https://apnews.com/article/iran-war-oil-hormuz-persian-gulf-shipping-a91bc13d2af0266fc0dcfb4344165481",
+      "fact": "美联社报道，护航和管线分流维持了海湾原油出口，但运输仍面临袭击风险。",
+      "risk": "若美联社报道的海湾航运风险升级，原油可能反弹，仍需跟进剩余计价日。"
+    }
+  ],
+  "estimates": [
+    {
+      "date": "2026-12-08",
+      "outlet": "金投网",
+      "title": "油价调整最新消息：今日(12月8日)油价预计上调15元/吨",
+      "url": "https://energy.cngold.org/c/2026-12-08/c10929204.html",
+      "yuanPerTon": 15
+    },
+    {
+      "date": "2026-12-08",
+      "outlet": "隆众资讯",
+      "title": "[成品油]：隔夜原油价格下降国内汽柴油市场稳中下跌为主(20261208）",
+      "url": "https://www.oilchem.net/26-1208-08-48960ad0b393a37b.html",
+      "yuanPerTon": 5
+    }
+  ],
+  "market": {
+    "outlet": "韩国 Financial News",
+    "title": "[Global Oil Prices] Brent Falls Below $90 for Third Day Despite Strait Tanker Attacks",
+    "url": "https://en.fnnews.com/news/202612080549106900",
+    "date": "2026-12-08",
+    "session": "2026-12-07",
+    "usd": 89.89,
+    "changePct": -1.9
+  },
+  "updatedAt": "2026-12-08T10:40+08:00"
+}

@@ -8,7 +8,7 @@ export const grades = [
 export const shift = (day, n) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 export const sino = (id) => id === "98" || id === "a98";
-export function timeline(data) {
+export function timeline(data, today) {
   const windows = [
     ...new Set([...Object.keys(data.windows), ...Object.keys(data.notices)]),
   ].sort();
@@ -27,6 +27,8 @@ export function timeline(data) {
       const row = data.quotes[start];
       return row && day <= row.end ? row.prices[id] ?? null : null;
     }
+    // Beyond the last scheduled window only an explicitly effective notice is known.
+    if (day > today && day > windows.at(-1) && !effective.has(day)) return null;
     const start = capDates.findLast((d) => d <= day);
     return effective.get(start)?.[id] ?? null;
   }

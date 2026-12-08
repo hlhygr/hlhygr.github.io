@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f9f8f4" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <title>每升 · 历史油价</title>
+    <link rel="stylesheet" href="./style.css?v=924b3c5e63" />
+    <script type="module" src="./history.js?v=7a38ba01e6"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap mast">
+        <a class="brand" href="./"
+          ><img src="./icon.svg" width="34" height="34" alt="" />每升</a
+        >
+        <nav><a id="calendar-link" href="./#calendar">调价日历</a><span aria-current="page">历史油价</span></nav>
+        <details class="picker region" id="region-menu">
+          <summary aria-label="选择地区">
+            <span id="region-caption">广东</span><span class="chevron"></span>
+          </summary>
+          <div class="picker-panel regions">
+            <strong>选择地区</strong>
+            <div id="region-options"></div>
+          </div>
+        </details>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <div class="eyebrow" id="edition"></div>
+          <h1>历史油价<span>。</span></h1>
+          <p id="description">广东成品油历史报价</p>
+          <label id="zone-picker" hidden><span id="zone-label">价区</span> <select id="zone"></select></label>
+          <small id="scope-note"></small>
+        </div>
+      </section>
+      <div class="filters">
+        <strong>显示油品</strong>
+        <div id="fuels"></div>
+      </div>
+      <section id="trend">
+        <div class="heading">
+          <details class="picker date-control" id="date-menu">
+            <summary aria-label="查询日期">
+              <span class="calendar-icon" aria-hidden="true"></span
+              ><time id="date-caption"></time><span class="chevron"></span>
+            </summary>
+            <div class="picker-panel date-panel">
+              <label
+                >查询日期
+                <input
+                  type="text"
+                  id="date"
+                  placeholder="yyyy-MM-dd"
+                  maxlength="10"
+                  size="10"
+                  autocomplete="off"
+                  spellcheck="false"
+              /></label>
+              <div class="picker-month">
+                <button id="picker-prev" aria-label="上个月">←</button
+                ><strong id="picker-period"></strong
+                ><button id="picker-next" aria-label="下个月">→</button>
+              </div>
+              <div class="mini-week" aria-hidden="true">
+                <span>一</span><span>二</span><span>三</span><span>四</span
+                ><span>五</span><span>六</span><span>日</span>
+              </div>
+              <div class="mini-days" id="picker-days"></div>
+              <button id="picker-today">回到今天</button>
+            </div>
+          </details>
+          <div class="switch" aria-label="查看范围">
+            <button id="month">月视图</button><button id="year">年视图</button>
+          </div>
+        </div>
+        <div class="period">
+          <h3 id="period"></h3>
+          <div>
+            <button id="prev" aria-label="上一周期">←</button
+            ><button id="today">今天</button
+            ><button id="next-period" aria-label="下一周期">→</button>
+          </div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-label" id="chart-label">生效价格 · ¥/L</div>
+          <div id="chart"></div>
+          <div class="history-heading">
+            <strong id="history-date"></strong>
+            <div>
+              <button id="history-prev" type="button" aria-label="查看前一天的油价">←</button>
+              <button id="history-next" type="button" aria-label="查看后一天的油价">→</button>
+            </div>
+          </div>
+          <div id="legend" aria-live="polite" aria-labelledby="history-date"></div>
+        </div>
+      </section>
+      <section id="rounds" hidden>
+        <div class="heading">
+          <h2>所选日期的调价记录</h2>
+          <span id="count"></span>
+        </div>
+        <div id="records"></div>
+      </section>
+      <footer>
+        <b>每升</b><span id="updated"></span
+        ><a
+          id="price-source" href="https://cx.sinopecsales.com/yjkqiantai/core/initCpb"
+          target="_blank"
+          rel="noreferrer"
+          >中石化报价 ↗</a
+        >
+      </footer>
+    </main>
+    <div id="error" role="alert"></div>
+  </body>
+</html>

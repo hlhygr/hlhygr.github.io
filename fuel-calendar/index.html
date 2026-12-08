@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f9f8f4" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>每升 · 油价日历</title>
-    <link rel="stylesheet" href="./style.css?v=4dc4e27426" />
-    <script type="module" src="./app.js?v=09c7620df0"></script>
+    <link rel="stylesheet" href="./style.css?v=924b3c5e63" />
+    <script type="module" src="./app.js?v=595830f8e1"></script>
   </head>
   <body>
     <header>
@@ -15,7 +15,7 @@
         <a class="brand" href="./"
           ><img src="./icon.svg" width="34" height="34" alt="" />每升</a
         >
-        <nav><a href="#calendar">调价日历</a><a href="#trend">价格走势</a></nav>
+        <nav><a href="#calendar" aria-current="page">调价日历</a><a id="history-link" href="./history.html">历史油价</a></nav>
         <details class="picker region" id="region-menu">
           <summary aria-label="选择地区">
             <span id="region-caption">广东</span><span class="chevron"></span>
@@ -118,18 +118,22 @@
             ><button id="next-period" aria-label="下一周期">→</button>
           </div>
         </div>
+        <a class="forecast-link" id="forecast-link" href="#forecast" hidden></a>
+        <time class="forecast-updated" hidden></time>
         <div id="grid"></div>
       </section>
-      <section id="trend">
-        <div class="heading">
-          <h2>价格走势</h2>
-          <span id="range"></span>
-        </div>
-        <div class="chart-box">
-          <div class="chart-label" id="chart-label">生效价格 · ¥/L</div>
-          <div id="chart"></div>
-          <div id="legend"></div>
-        </div>
+      <section id="forecast" aria-labelledby="forecast-title" tabindex="-1" hidden>
+        <div class="eyebrow">内地汽柴油 · 下一轮调价预测</div>
+        <div class="heading"><h2 id="forecast-title"></h2></div>
+        <time class="forecast-updated" hidden></time>
+        <h3>国内调价测算</h3>
+        <p id="forecast-reason"></p>
+        <h3>国内外综合研判</h3>
+        <p id="forecast-analysis"></p>
+        <p id="forecast-disclaimer" class="note"></p>
+        <h3>事实来源</h3>
+        <ul id="forecast-sources"></ul>
+        <a href="https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=19805" target="_blank" rel="noreferrer">定价依据 · 国家发展改革委成品油价格形成机制 ↗</a>
       </section>
       <section id="rounds">
         <div class="heading">
