@@ -1,4 +1,4 @@
-import { disclaimer } from "./forecast.js?v=c2999fb9a5";
+import { disclaimer } from "./forecast.js?v=a0194d9d52";
 // The printed address must also work for someone receiving an image from a local preview.
 export const website = "https://hlhygr.github.io/fuel-calendar/";
 const introduction = "在每升，查各地每日油价，回看每一轮涨跌。";
@@ -63,14 +63,14 @@ function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
     if (row.converted) text(row.converted, width - 28, y + 53, 15, 400, "#65645f", mono);
     if (row.difference) {
       const ink = row.tone ? styles.getPropertyValue("--" + row.tone).trim() : "#65645f";
-      text(row.difference, width - 28, y + 75, 15, 500, ink, mono);
+      text(row.difference, width - 28, y + 75, 15, 500, ink);
     }
   });
   rule(windowY);
   ctx.textAlign = "left";
   text("当前下一次调价窗口", 28, windowY + 35, 18, 600);
   ctx.textAlign = "right";
-  text(windowText, width - 28, windowY + 35, 20, 600);
+  text(windowText, width - 28, windowY + 35, 20, 600, "#242421", mono);
   if (forecast) {
     ctx.textAlign = "left";
     text("内地汽柴油 · " + forecast.result, 28, windowY + 70, 22, 700);

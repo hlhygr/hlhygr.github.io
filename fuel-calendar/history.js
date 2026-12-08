@@ -1,8 +1,8 @@
 import {
   $, active, currency, dot, go, label, model, place, region, render,
-  renderRecords, selected, shift, startPage, tablePrice, today, visible,
+  renderRecords, recordId, selected, shift, startPage, tablePrice, today, visible,
   zoneInfo, amount, tone,
-} from "./viewer.js?v=55c1b4adf8";
+} from "./viewer.js?v=d5e2cbc72d";
 let chartPeriod = "";
 let chartHasPlayed = false;
 const chartEntrance = new IntersectionObserver((entries) => {
@@ -156,7 +156,16 @@ function renderHistory(start, end, events) {
   const current = events.findLast(e => e.day <= selected) || events[0];
   renderChart(start, end, events, current);
   renderRecords(events, current?.day);
+  const record = current && $(recordId(current));
+  const link = $("history-detail");
+  link.hidden = !record?.querySelector("table");
+  if (!link.hidden) link.href = "#" + record.id;
+  else link.removeAttribute("href");
 }
+$("history-detail").onclick = event => {
+  const record = $(event.currentTarget.hash.slice(1));
+  if (record) record.open = true;
+};
 await startPage(renderHistory, "成品油历史报价");
 $("all-dates").onchange = () => { if (model) render(); };
 let size = 0;

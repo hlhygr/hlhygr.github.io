@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#f9f8f4" />
+    <meta name="theme-color" content="#faf9f5" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>每升 · 油价日历</title>
-    <link rel="stylesheet" href="./style.css?v=8d3a499318" />
-    <script type="module" src="./app.js?v=7fe4e25f43"></script>
+    <link rel="stylesheet" href="./style.css?v=fe14a8a624" />
+    <script type="module" src="./app.js?v=d735eaa036"></script>
   </head>
   <body>
     <header>
@@ -149,8 +149,11 @@
             <p id="forecast-disclaimer" class="note"></p>
           </div>
           <div class="forecast-references">
-            <h3 id="sources-heading">事实来源</h3>
-            <ul id="forecast-sources" tabindex="0" aria-labelledby="sources-heading"></ul>
+            <div class="sources-header">
+              <h3 id="sources-heading">事实来源</h3>
+              <small id="sources-scroll-hint" hidden></small>
+            </div>
+            <ul id="forecast-sources" aria-labelledby="sources-heading" aria-describedby="sources-scroll-hint"></ul>
             <a href="https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=19805" target="_blank" rel="noreferrer">定价依据 · 国家发展改革委成品油价格形成机制 ↗</a>
           </div>
         </div>

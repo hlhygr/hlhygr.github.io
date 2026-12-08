@@ -1,11 +1,11 @@
-import { forecastFor, refreshForecast, showForecast, showForecastReview } from "./forecast.js?v=c2999fb9a5";
-import { previewPrices, website } from "./share.js?v=709729420c";
+import { forecastFor, refreshForecast, showForecast, showForecastReview } from "./forecast.js?v=a0194d9d52";
+import { previewPrices, website } from "./share.js?v=69a5501f41";
 import {
   $, guangdong, active, annual, converted, data, eventsOn, exchange, first, label, last, model,
   money, national, place, region, renderRecords, selected, shift, sourceName,
   stepPath, today, visible, zoneInfo, amount, tone, monthStart, monthEnd, currency,
   dot, representativeGrade, shortName, setRegion, beijingDate, filterParams, startPage, readPreference, writePreference,
-} from "./viewer.js?v=55c1b4adf8";
+} from "./viewer.js?v=d5e2cbc72d";
 function priceHistory(grade) {
   const end = selected > today ? today : selected;
   const from = shift(end, -29);
@@ -22,8 +22,11 @@ function priceHistory(grade) {
     (i) => 2 + i * 4,
     (v) => (high === low ? 12 : 22 - ((v - low) / (high - low)) * 20)
   );
-  const caption = "近 30 日走势" + (selected > today ? " · 截至 " + end : "");
-  return `<figure class="price-history"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${grade.name}，${caption}"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>${caption}</figcaption></figure>`;
+  const range = currency() + low.toFixed(2) + (low === high ? "" : "–" + high.toFixed(2)) + "/L";
+  const flat = low === high && known.length === values.length;
+  const caption = flat ? "近 30 日持平" : "近 30 日 " + range;
+  const description = `${grade.name} · 截至 ${end} · 近 30 日有 ${known.length} 天报价 · ${range}`;
+  return `<figure class="price-history" title="${description}"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${description}"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>${caption}</figcaption></figure>`;
 }
 const volume = $("litres");
 const savedLitres = readPreference("litres");
@@ -33,6 +36,7 @@ volume.oninput = () => {
   if (!volume.validity.valid) return;
   litres = volume.valueAsNumber;
   writePreference("litres", litres);
+  markVolume();
   if (model) renderPrices();
 };
 volume.onchange = () => { if (!volume.validity.valid) volume.value = litres; };
@@ -43,7 +47,7 @@ function markVolume() {
     button.setAttribute("aria-pressed", Number(button.value) === litres);
   }
 }
-volumeMenu.ontoggle = markVolume;
+markVolume();
 volumeMenu.onclick = event => {
   const button = event.target.closest("button");
   if (!button) return;
@@ -137,6 +141,7 @@ function renderPrices() {
         );
     }
   }
+  if (selected > today && $("prices").querySelector(".price-history")) notes.push("近 30 日走势截至 " + today);
   const latest = zoneInfo() && [model.end, national.checked, today].sort()[0];
   $("effective").innerHTML = notes
     .map((n) => '<p class="note">' + n + "</p>")

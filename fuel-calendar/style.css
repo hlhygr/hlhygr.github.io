@@ -172,15 +172,18 @@ footer {
 #prices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 1px;
   border-block: 1.5px solid var(--ink);
+  border-inline: 1px solid var(--line);
+  overflow: clip;
 }
 .quote {
   padding: 15px 16px 17px;
-  border-right: 1px solid var(--line);
+  min-width: 0;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--line);
 }
-.quote:last-child {
-  border-right: none;
-}
+#prices .empty { grid-column: 1 / -1; margin: 0; }
 .quote strong {
   font: 600 clamp(20px, 2.55vw, 35px) / 1.75 var(--mono);
   letter-spacing: -0.07em;
@@ -388,6 +391,7 @@ section[id] {
   padding: 12px 0 8px;
   font-size: 14px;
 }
+#history-detail { margin-left: 5px; white-space: nowrap; color: var(--muted); font-size: 12px; }
 #chart [data-history-day] { cursor: crosshair; }
 #legend { align-items: flex-start; gap: 8px 20px; font-size: 12px; }
 #legend b, #legend small { display: block; }
@@ -494,20 +498,9 @@ footer b {
   .heading h2 {
     font-size: 20px;
   }
-  #prices {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1px;
-    border-inline: 1px solid var(--line);
-    background: var(--line);
-  }
-  #prices .empty { flex: 1; margin: 0; background: var(--paper); }
+  #prices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .quote {
-    flex: 1 1 calc((100% - 2px) / 3);
-    min-width: 0;
     padding: 9px;
-    border: 0;
-    background: var(--paper);
     font-size: 12px;
   }
   .quote strong {
@@ -846,7 +839,7 @@ figure.price-history {
 }
 
 @media (max-width: 600px) {
-  .quote { flex-basis: calc((100% - 1px) / 2); }
+  #prices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero {
     flex-wrap: wrap;
   }
@@ -904,9 +897,11 @@ figure.price-history {
 #forecast { border-block: 1px solid var(--line); padding: 20px 0; }
 #forecast .heading { margin-top: 6px; }
 #forecast h3 { font-size: 16px; }
-#forecast-sources { padding-left: 1.25em; }
-#forecast-sources li { margin-bottom: 10px; }
-#forecast-sources p { margin: 3px 0; color: var(--muted); }
+.forecast-references ul { padding-left: 1.25em; overflow-wrap: anywhere; }
+.forecast-references li { margin-bottom: 10px; }
+.forecast-references p { margin: 3px 0; color: var(--muted); }
+.sources-header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#sources-scroll-hint { color: var(--muted); font-size: 12px; }
 
 .forecast-updated { color: var(--muted); font: 12px/1.6 var(--mono); }
 #calendar .forecast-updated { display: inline-block; margin-bottom: 10px; }
@@ -922,6 +917,7 @@ figure.price-history {
 #fuels .dot { margin: 0; }
 .record :is(th, td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
 .round-summary { float: right; margin-left: 8px; font: 12px/1.8 var(--mono); }
+.record[open] .round-summary { opacity: .7; }
 .record summary::after { content: ""; display: block; clear: both; }
 .legend-change { display: block; font-variant-numeric: tabular-nums; }
 .selected-point { stroke: var(--paper); stroke-width: 1.6px; }
@@ -954,7 +950,7 @@ figure.price-history {
   .forecast-cell a { padding-inline: 2px; font-size: 10px; }
 }
 @media (max-width: 900px) {
-  #sources-heading { border-top: 1px solid var(--line); padding-top: 14px; }
+  .sources-header { border-top: 1px solid var(--line); padding-top: 14px; }
 }
 @media (min-width: 901px) {
   .forecast-columns {
@@ -967,16 +963,16 @@ figure.price-history {
   .forecast-copy h3:first-child, #sources-heading { margin-top: 0; }
   .forecast-copy p { max-width: 42em; line-height: 1.75; }
   .forecast-references {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    height: 260px;
     padding-left: 24px;
     border-left: 1px solid var(--line);
   }
   #forecast-sources {
-    overflow-y: auto;
+    max-height: 13rem;
     margin: 0 0 12px;
-    padding-right: 12px;
-    overflow-wrap: anywhere;
+    padding-right: 10px;
+    overflow-y: auto;
+  }
+  #forecast-sources.more-below {
+    mask-image: linear-gradient(to bottom, black calc(100% - 18px), transparent);
   }
 }

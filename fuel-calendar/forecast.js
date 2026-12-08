@@ -81,6 +81,20 @@ function assessLegacySnapshot(data, estimates, today) {
   return {result: conclusion, reason, asOf, outlook, analysis, sources};
 }
 
+const sourceList = document.getElementById("forecast-sources");
+const scrollHint = document.getElementById("sources-scroll-hint");
+function updateSourceScroll() {
+  const remaining = sourceList.scrollHeight - sourceList.clientHeight;
+  const scrollable = remaining > 1;
+  const moreBelow = scrollable && remaining - sourceList.scrollTop > 1;
+  sourceList.classList.toggle("more-below", moreBelow);
+  sourceList.tabIndex = scrollable ? 0 : -1;
+  scrollHint.hidden = !scrollable;
+  scrollHint.textContent = scrollable ? (moreBelow ? "向下滚动查看更多 ↓" : "已到底 · 可向上滚动 ↑") : "";
+}
+sourceList.addEventListener("scroll", updateSourceScroll, {passive: true});
+new ResizeObserver(updateSourceScroll).observe(sourceList);
+
 export function showForecast(forecast) {
   const section = document.getElementById("forecast");
   const stamp = forecast?.updateTime ? "更新时间 " + forecast.updateTime + "（北京时间）" : "";
@@ -112,7 +126,12 @@ export function showForecast(forecast) {
     }
     return item;
   });
-  document.getElementById("forecast-sources").replaceChildren(...items);
+  const position = sourceList.dataset.window === windowDay ? sourceList.scrollTop : 0;
+  document.getElementById("sources-heading").textContent = `事实来源（${items.length}）`;
+  sourceList.replaceChildren(...items);
+  sourceList.dataset.window = windowDay;
+  sourceList.scrollTop = position;
+  updateSourceScroll();
 }
 
 export function showForecastReview(calendar, today, mainland) {

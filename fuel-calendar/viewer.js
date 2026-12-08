@@ -127,6 +127,7 @@ function tablePrice(value, day) {
   const equivalent = converted(value, exchange(day));
   return money(value) + (equivalent ? "<small>" + equivalent + "</small>" : "");
 }
+export const recordId = event => `r-${event.day}-${Number(event.official)}`;
 function renderRecords(events, openDay) {
   $("count").textContent = events.length + " 条记录";
   $("records").innerHTML =
@@ -137,7 +138,7 @@ function renderRecords(events, openDay) {
         const known =
           e.day <= today && (e.notice || !e.official || e.quoted || data.quotes[e.start]);
         const fuels = visible().filter(g => e.ids.includes(g.id));
-        const grade = annualOnly && representativeGrade(fuels);
+        const grade = annual && representativeGrade(fuels);
         let summary = "";
         if (grade && known) {
           const {delta} = model.comparison(e, grade.id);
@@ -170,10 +171,7 @@ function renderRecords(events, openDay) {
               "</tbody></table>"
             : "";
         return (
-          '<details class="record" id="r-' +
-          e.day +
-          "-" +
-          Number(e.official) +
+          '<details class="record" id="' + recordId(e) +
           '" ' +
           (openDay === e.day ||
           (!annual && matchMedia("(max-width:900px)").matches)
@@ -371,6 +369,12 @@ function renderRegions() {
 }
 renderRegions();
 $("region-search").oninput = renderRegions;
+$("region-search").onkeydown = event => {
+  if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229 && event.target.value.trim()) {
+    event.preventDefault();
+    $("region-options").querySelector("button")?.click();
+  }
+};
 regionMenu.ontoggle = () => {
   if (!regionMenu.open && $("region-search").value) {
     $("region-search").value = "";
@@ -410,13 +414,15 @@ for (const menu of [sourceMenu, zoneMenu].filter(Boolean)) {
     setRegion(true);
     if (menu === zoneMenu) rememberFilters();
   });
+}
+for (const menu of [sourceMenu, zoneMenu, $("volume-menu")].filter(Boolean)) {
   menu.addEventListener("keydown", event => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     event.preventDefault();
     const options = [...menu.querySelectorAll("button")];
     const index = options.indexOf(document.activeElement);
     menu.open = true;
-    let next = options.find(button => button.getAttribute("aria-pressed") === "true");
+    let next = options.find(button => button.getAttribute("aria-pressed") === "true") || options[0];
     if (event.key === "Home") next = options[0];
     else if (event.key === "End") next = options.at(-1);
     else if (index >= 0) next = options[(index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length];
