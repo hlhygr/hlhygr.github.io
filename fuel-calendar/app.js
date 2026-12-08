@@ -1,11 +1,11 @@
-import { forecastFor, refreshForecast, showForecast } from "./forecast.js?v=cae0e6449d";
-import { previewPrices } from "./share.js?v=fb572ae8a9";
+import { forecastFor, refreshForecast, showForecast, showForecastReview } from "./forecast.js?v=c2999fb9a5";
+import { previewPrices, website } from "./share.js?v=7377459e38";
 import {
   $, guangdong, active, annual, converted, data, eventsOn, exchange, first, label, last, model,
   money, national, place, region, render, renderRecords, selected, shift, sourceName,
   stepPath, today, visible, zoneInfo, amount, tone, monthStart, monthEnd, currency,
-  dot, filterParams, startPage,
-} from "./viewer.js?v=f7c3269bf2";
+  dot, filterParams, startPage, readPreference, writePreference,
+} from "./viewer.js?v=c642dd30c5";
 function priceHistory(grade) {
   if (selected > today) return "";
   const from = shift(selected, -29);
@@ -24,6 +24,36 @@ function priceHistory(grade) {
   );
   return `<figure class="price-history"><svg viewBox="0 0 120 25" preserveAspectRatio="none" role="img" aria-label="${grade.name}近30日走势"><path d="${path}" fill="none" stroke="${grade.color}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><figcaption>近 30 日走势</figcaption></figure>`;
 }
+const volume = $("litres");
+const savedLitres = readPreference("litres");
+if (Number.isFinite(savedLitres) && savedLitres > 0) volume.value = savedLitres;
+let litres = volume.valueAsNumber;
+volume.oninput = () => {
+  if (!volume.validity.valid) return;
+  litres = volume.valueAsNumber;
+  writePreference("litres", litres);
+  if (model) renderPrices();
+};
+volume.onchange = () => { if (!volume.validity.valid) volume.value = litres; };
+volume.onblur = volume.onchange;
+
+function roundDelta(id) {
+  const price = model.price(selected, id);
+  if (price == null) return null;
+  const round = zoneInfo()
+    ? {start: Object.keys(data.quotes).sort().findLast(day => day <= selected)}
+    : model.events.findLast(e => e.start <= selected && e.ids.includes(id));
+  if (!round?.start) return null;
+  const {after, delta} = model.comparison(round, id);
+  return after === price ? delta : null;
+}
+function tankDifference(delta) {
+  if (delta == null) return "";
+  if (!delta) return "加 " + litres + " L 与上一轮同价";
+  const cents = Math.round(Math.round(Math.abs(delta) * 100) * Math.round(litres * 10) / 10);
+  return "加 " + litres + " L 比上一轮" + (delta < 0 ? "少花 " : "多花 ") +
+    currency() + " " + (cents / 100).toFixed(2);
+}
 function renderPrices() {
   const fx = exchange(selected);
   $("share-price").disabled = selected > today || !visible().some(g => model.price(selected, g.id) != null);
@@ -34,6 +64,7 @@ function renderPrices() {
     visible()
       .map((g) => {
         const v = model.price(selected, g.id);
+        const delta = roundDelta(g.id);
         return (
           '<article class="quote"><b>' +
           dot(g) +
@@ -47,6 +78,8 @@ function renderPrices() {
           sourceName(g.id) +
           "</small>" +
           (converted(v, fx) ? "<small>" + converted(v, fx) + "</small>" : "") +
+          (delta == null ? "" : '<small class="round-cost">较上一轮 ' + amount(delta) + '</small><small>' +
+            tankDifference(delta) + '</small>') +
           priceHistory(g) +
           "</article>"
         );
@@ -174,11 +207,28 @@ function currentWindow(day) {
   if (currency() !== "¥") return;
   return model.events.find(e => e.official && e.day >= day && !guangdong.notices[e.day]);
 }
+function calendarDownload(day) {
+  const date = day.replaceAll("-", "");
+  const url = new URL(website);
+  const filters = filterParams();
+  url.search = new URLSearchParams({region, zone: filters.get("zone"), date: day});
+  url.hash = "calendar";
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Meisheng//Fuel Calendar//ZH",
+    "BEGIN:VEVENT", "UID:fuel-" + date + "@hlhygr.github.io", "DTSTAMP:" + stamp,
+    "DTSTART:" + date + "T010000Z", "DURATION:PT15M", "TRANSP:TRANSPARENT",
+    "SUMMARY:每升 · 今日成品油调价窗口", "DESCRIPTION:预计北京时间 24:00 调价，请查看最新公告。",
+    ...("URL:" + url.href).match(/.{1,70}/g).map((part, i) => i ? " " + part : part),
+    "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0M", "DESCRIPTION:查看本轮调价",
+    "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""];
+  return "data:text/calendar;charset=utf-8," + encodeURIComponent(lines.join("\r\n"));
+}
 function renderCalendar(start, end, events) {
   const day = beijingDate();
   const next = currentWindow(day);
   const forecast = forecastFor(next?.day, day);
   showForecast(forecast);
+  showForecastReview(guangdong, day, currency() === "¥");
   $("forecast-link").hidden = !next;
   $("forecast-link").textContent = next ? next.day + " 调价预测 · " +
     (forecast ? forecast.result + " ↗" : "等待本轮报道") : "";
@@ -189,6 +239,14 @@ function renderCalendar(start, end, events) {
       next.day +
       "</b><small>预计 24:00 · 待公布</small>"
     : currency() === "¥" ? "<span>下一次调价窗口</span><b>待公布</b>" : "<span>下一次调价</span><b>以当地公告为准</b>";
+  if (next) {
+    const link = document.createElement("a");
+    link.href = calendarDownload(next.day);
+    link.download = "每升-调价提醒-" + next.day + ".ics";
+    link.textContent = "添加到日历 ↗";
+    link.title = "调价日北京时间 09:00 提醒";
+    $("next").append(link);
+  }
   renderPrices();
   renderGrid(forecast);
   renderRecords(events, selected);
@@ -201,6 +259,7 @@ $("share-price").onclick = () => {
     source: sourceName(grade.id),
     converted: converted(model.price(selected, grade.id), exchange(selected)),
     price: money(model.price(selected, grade.id)),
+    difference: tankDifference(roundDelta(grade.id)),
   }));
   const day = beijingDate();
   const next = currentWindow(day);

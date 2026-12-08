@@ -114,3 +114,42 @@ export function showForecast(forecast) {
   });
   document.getElementById("forecast-sources").replaceChildren(...items);
 }
+
+export function showForecastReview(calendar, today, mainland) {
+  const section = document.getElementById("forecast-review");
+  section.hidden = true;
+  if (!mainland || !snapshot) return;
+  const days = [...new Set([...Object.keys(calendar.windows), ...Object.keys(calendar.notices)])].sort();
+  const day = days.findLast(d => d < today || (d === today && calendar.notices[d]));
+  if (!day) return;
+  const notice = calendar.notices[day];
+  let prediction = snapshot.archive?.[day];
+  // A legacy snapshot can still be the last forecast before the collector rolls over.
+  if (!prediction && snapshot.window === day && snapshot.assessment && snapshot.updatedAt?.slice(0, 10) < day)
+    prediction = {result: snapshot.assessment.result, updatedAt: snapshot.updatedAt};
+  if (!prediction || !notice?.url) return;
+  let actual = "持平";
+  if (!notice.hold) {
+    let previous;
+    for (let i = days.indexOf(day) - 1; i >= 0; i--) {
+      const earlier = calendar.notices[days[i]];
+      if (earlier?.hold) continue;
+      previous = earlier?.prices;
+      break;
+    }
+    const directions = ["92", "0"].map(id => {
+      const before = previous?.[id], after = notice.prices?.[id];
+      if (before == null || after == null) return null;
+      return after > before ? "上调" : after < before ? "下调" : "持平";
+    });
+    if (directions.includes(null)) return;
+    actual = directions[0] === directions[1] ? directions[0] :
+      "92 号汽油" + directions[0] + "、0 号柴油" + directions[1];
+  }
+  document.getElementById("review-result").textContent = day + " · " + prediction.result +
+    "｜公告结果（广东）" + actual;
+  document.getElementById("review-time").textContent = "窗口日前最后预测 " +
+    prediction.updatedAt.slice(0, 16).replace("T", " ") + "（北京时间）";
+  document.getElementById("review-notice").href = notice.url;
+  section.hidden = false;
+}

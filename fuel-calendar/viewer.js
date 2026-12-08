@@ -3,7 +3,21 @@ const $ = (id) => document.getElementById(id);
 let rateDates = {};
 let describeRegion, refreshExtra;
 const query = new URLSearchParams(location.search);
-const initial = history.state?.oilFilters ?? Object.fromEntries(query);
+export function readPreference(key) {
+  try { return JSON.parse(localStorage.getItem("fuel-calendar." + key)); }
+  catch { return null; }
+}
+export function writePreference(key, value) {
+  try { localStorage.setItem("fuel-calendar." + key, JSON.stringify(value)); }
+  catch { /* Filters still work for this visit when storage is unavailable. */ }
+}
+const saved = readPreference("filters") || {};
+const entry = history.state?.oilFilters ?? Object.fromEntries(query);
+const initial = {...(!entry.region || entry.region === saved.region ? saved : {}), ...entry};
+function rememberFilters() {
+  writePreference("filters", {region, zoneName: national?.regions[region]?.zones[zoneIndex]?.name,
+    fuels: [...active].join(",")});
+}
 export function filterParams() {
   const params = new URLSearchParams({region, zone: zoneIndex, date: selected, view: annual ? "year" : "month", fuels: [...active].join(",")});
   if (annualOnly && sourceMode !== "auto") params.set("source", sourceMode);
@@ -227,12 +241,13 @@ async function refresh() {
   rateDates = Object.fromEntries(Object.entries(national.rates).map(([code, rows]) => [code, Object.keys(rows).sort()]));
   if (firstLoad) {
     if (!regionChosen && Object.hasOwn(national.regions, initial.region)) region = initial.region;
-    const index = Number(initial.zone);
+    const zones = national.regions[region]?.zones;
+    const index = initial.zone != null ? Number(initial.zone) : zones?.findIndex(z => z.name === initial.zoneName);
     if (!regionChosen && Number.isInteger(index) && regionInfo()?.zones[index]) zoneIndex = index;
     if (/^\d{4}-\d{2}-\d{2}$/.test(initial.date) && Number.isFinite(Date.parse(initial.date)) &&
         shift(initial.date, 0) === initial.date) selected = initial.date;
     annual = annualOnly || initial.view === "year";
-    if (!initial.zone || initial.zone === "0") selectMacauHistory(selected);
+    if (!zoneIndex) selectMacauHistory(selected);
   }
   setRegion(firstLoad, firstLoad && !regionChosen ? initial.fuels : undefined);
 }
@@ -280,7 +295,8 @@ function setRegion(resetFuels, initialFuels) {
   if (resetFuels || wasReference !== Boolean(referenceZone)) {
     active.clear();
     const restored = initialFuels?.split(",");
-    grades.filter(g => !restored || restored.includes(g.id)).forEach(g => active.add(g.id));
+    const matching = restored ? grades.filter(g => restored.includes(g.id)) : grades;
+    (restored?.some(Boolean) && !matching.length ? grades : matching).forEach(g => active.add(g.id));
   }
   renderFuels();
   markRegion();
@@ -354,6 +370,7 @@ $("region-options").onclick = (event) => {
   if (national) {
     selectMacauHistory(selected);
     setRegion(true);
+    rememberFilters();
   }
   else markRegion();
   closePicker(regionMenu);
@@ -366,6 +383,7 @@ for (const menu of [sourceMenu, zoneMenu].filter(Boolean)) {
     else zoneIndex = Number(option.value);
     closePicker(menu);
     setRegion(true);
+    if (menu === zoneMenu) rememberFilters();
   });
   menu.addEventListener("keydown", event => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -440,6 +458,7 @@ function renderFuels() {
 $("fuels").onchange = (e) => {
   if (e.target.checked) active.add(e.target.value);
   else active.delete(e.target.value);
+  rememberFilters();
   render();
 };
 function applyTypedDate() {

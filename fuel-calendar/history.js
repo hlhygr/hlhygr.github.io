@@ -2,7 +2,7 @@ import {
   $, active, currency, dot, go, label, model, place, region, render,
   renderRecords, selected, shift, startPage, tablePrice, today, visible,
   zoneInfo,
-} from "./viewer.js?v=f7c3269bf2";
+} from "./viewer.js?v=c642dd30c5";
 let chartPeriod = "";
 let chartHasPlayed = false;
 const chartEntrance = new IntersectionObserver((entries) => {

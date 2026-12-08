@@ -1,6 +1,6 @@
-import { disclaimer } from "./forecast.js?v=cae0e6449d";
+import { disclaimer } from "./forecast.js?v=c2999fb9a5";
 // The printed address must also work for someone receiving an image from a local preview.
-const website = "https://hlhygr.github.io/fuel-calendar/";
+export const website = "https://hlhygr.github.io/fuel-calendar/";
 const introduction = "在每升，查各地每日油价，回看每一轮涨跌。";
 const dialog = document.getElementById("share-preview");
 const image = document.getElementById("share-image");
@@ -14,7 +14,7 @@ let imageURL;
 function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
   const canvas = document.createElement("canvas");
   const width = 540;
-  const rowHeight = 66;
+  const rowHeight = rows.some(row => row.difference) ? 86 : 66;
   const windowY = 154 + rows.length * rowHeight;
   const footerY = windowY + (forecast ? 150 : pending ? 96 : 56);
   const height = footerY + 120;
@@ -58,6 +58,7 @@ function drawCard(day, rows, windowText, place, fxDate, forecast, pending) {
     ctx.textAlign = "right";
     text(row.price, width - 28, y + (row.converted ? 29 : 39), 27, 650);
     if (row.converted) text(row.converted, width - 28, y + 53, 15);
+    if (row.difference) text(row.difference, width - 28, y + 75, 15);
   });
   rule(windowY);
   ctx.textAlign = "left";
@@ -117,7 +118,7 @@ export async function previewPrices(day, rows, nextWindow, place, fxDate, localS
     image.alt =
       day +
       " " + place + "生效价，" +
-      rows.map((row) => [row.name, row.price, row.converted].filter(Boolean).join(" ")).join("，") +
+      rows.map((row) => [row.name, row.price, row.converted, row.difference].filter(Boolean).join(" ")).join("，") +
       "。下一次调价窗口：" +
       windowText + (forecast ? "。" + forecast.result + "。" + forecast.outlook + "。" + (forecast.updateTime ? "北京时间更新 " + forecast.updateTime + "。" : "") + disclaimer : pending ? "。调价预测 · 等待本轮报道" : "");
     image.src = imageURL;

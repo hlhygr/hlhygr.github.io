@@ -211,6 +211,14 @@ footer {
   margin: 22px 0 36px;
   font-size: 13px;
 }
+.price-filters {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "label fuels volume";
+}
+.price-filters strong { grid-area: label; }
+.price-filters #fuels { grid-area: fuels; }
+.price-filters .volume-control { grid-area: volume; justify-self: end; }
 .filters strong {
   margin-right: 5px;
 }
@@ -499,6 +507,10 @@ footer b {
   }
   .filters {
     margin: 14px 0 22px;
+  }
+  .price-filters {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "label volume" "fuels fuels";
   }
   .filters strong {
     width: 100%;
@@ -808,9 +820,7 @@ figure.price-history {
   display: none;
 }
 @media (max-width: 420px) {
-  .price-actions {
-    gap: 4px;
-  }
+  .price-actions { gap: 4px; }
   .price-actions summary {
     gap: 5px;
     padding: 5px;
@@ -888,3 +898,10 @@ figure.price-history {
 .forecast-updated { color: var(--muted); font: 12px/1.6 var(--mono); }
 #calendar .forecast-updated { display: inline-block; margin-bottom: 10px; }
 #calendar .forecast-updated[hidden] { display: none; }
+
+.volume-control { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 13px; }
+.volume-control input { width: 5em; height: 34px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 4px; background: var(--paper); font-family: var(--mono); }
+.quote .round-cost { margin-top: 8px; color: var(--ink); }
+.ticket a { display: inline-block; margin-top: 6px; font-size: 13px; }
+#forecast-review { margin: 12px 0 24px; font-size: 14px; }
+#forecast-review summary { cursor: pointer; font-weight: 600; }

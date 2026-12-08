@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f9f8f4" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>每升 · 油价日历</title>
-    <link rel="stylesheet" href="./style.css?v=d0d7c5f5a1" />
-    <script type="module" src="./app.js?v=933314e827"></script>
+    <link rel="stylesheet" href="./style.css?v=6168a29a56" />
+    <script type="module" src="./app.js?v=1e964bf7dc"></script>
   </head>
   <body>
     <header>
@@ -102,9 +102,10 @@
         <div id="prices"></div>
         <div id="effective"></div>
       </section>
-      <div class="filters">
+      <div class="filters price-filters">
         <strong>显示油品</strong>
         <div id="fuels"></div>
+        <label class="volume-control">加油量 <input id="litres" type="number" min="0.1" step="0.1" value="40" required /> L</label>
       </div>
       <section id="calendar">
         <div class="heading">
@@ -138,6 +139,11 @@
         <ul id="forecast-sources"></ul>
         <a href="https://zfxxgk.ndrc.gov.cn/web/iteminfo.jsp?id=19805" target="_blank" rel="noreferrer">定价依据 · 国家发展改革委成品油价格形成机制 ↗</a>
       </section>
+      <details id="forecast-review" hidden>
+        <summary>上轮预测回看</summary>
+        <p id="review-result"></p>
+        <small id="review-time"></small> · <a id="review-notice" target="_blank" rel="noreferrer">官方公告 ↗</a>
+      </details>
       <section id="rounds">
         <div class="heading">
           <h2>调价记录</h2>
