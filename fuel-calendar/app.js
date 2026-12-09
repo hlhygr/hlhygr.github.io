@@ -285,7 +285,6 @@ function renderCalendar(start, end, events) {
   const day = beijingDate();
   const next = currentWindow(day);
   const forecast = forecastFor(next?.day, day);
-  showForecast(forecast);
   showForecastReview(guangdong, day, currency() === "¥");
   $("forecast-link").hidden = !next;
   $("forecast-link").textContent = next ? next.day + " 调价预测 · " +
@@ -311,6 +310,12 @@ function renderCalendar(start, end, events) {
     link.title = "调价日北京时间 09:00 提醒";
     $("next").append(link);
   }
+  if (forecast?.updateTime) {
+    const time = document.createElement("time");
+    time.className = "forecast-updated";
+    $("next").append(time);
+  }
+  showForecast(forecast);
   renderPrices();
   renderGrid(forecast, events, day);
   renderRecords(events, selected);

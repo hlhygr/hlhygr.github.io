@@ -904,6 +904,7 @@ figure.price-history {
 #sources-scroll-hint { color: var(--muted); font-size: 12px; }
 
 .forecast-updated { color: var(--muted); font: 12px/1.6 var(--mono); }
+.ticket .forecast-updated { display: block; margin-top: 4px; font-size: 11px; }
 #calendar .forecast-updated { display: inline-block; margin-bottom: 10px; }
 #calendar .forecast-updated[hidden] { display: none; }
 
