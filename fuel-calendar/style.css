@@ -941,6 +941,12 @@ figure.price-history {
 .mini-days button[aria-pressed="true"] { background: var(--accent-soft); }
 .ticket a + a { margin-left: 12px; }
 .volume-control label { display: inline-flex; gap: 4px; align-items: center; }
+.volume-control [hidden] { display: none; }
+.volume-control .switch button { padding: 5px 8px; }
+@media (max-width: 600px) {
+  .price-filters { grid-template-columns: auto 1fr; grid-template-areas: "label fuels" "volume volume"; }
+  .price-filters .volume-control { justify-self: start; }
+}
 #volume-menu summary { gap: 4px; padding: 4px 6px; }
 #volume-menu .quote-options { left: auto; right: 0; }
 .short-result { display: none; }

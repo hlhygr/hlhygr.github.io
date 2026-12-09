@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#faf9f5" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <title>每升 · 油价日历</title>
-    <link rel="stylesheet" href="./style.css?v=fe14a8a624" />
-    <script type="module" src="./app.js?v=d735eaa036"></script>
+    <link rel="stylesheet" href="./style.css?v=f7611b0db1" />
+    <script type="module" src="./app.js?v=b41dd482be"></script>
   </head>
   <body>
     <header>
@@ -107,7 +107,12 @@
         <strong>显示油品</strong>
         <div id="fuels"></div>
         <div class="volume-control">
-          <label>加油量 <input id="litres" type="number" inputmode="decimal" min="0.1" step="0.1" value="40" required /> L</label>
+          <div class="switch" role="group" aria-label="加油换算方式">
+            <button type="button" id="by-volume" aria-pressed="true">按升数</button>
+            <button type="button" id="by-budget" aria-pressed="false">按金额</button>
+          </div>
+          <label id="volume-field"><input id="litres" aria-label="加油量（L）" type="number" inputmode="decimal" min="0.1" step="0.1" value="40" required /> L</label>
+          <label id="budget-field" hidden><span id="budget-currency">¥</span><input id="budget" aria-label="加油预算" type="number" inputmode="decimal" min="0.01" step="0.01" value="200" required /></label>
           <details class="picker" id="volume-menu">
             <summary aria-label="选择常用加油量">常用<span class="chevron"></span></summary>
             <div class="picker-panel quote-options" aria-label="常用加油量">

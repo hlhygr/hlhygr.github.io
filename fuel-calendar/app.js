@@ -42,6 +42,30 @@ volume.oninput = () => {
 volume.onchange = () => { if (!volume.validity.valid) volume.value = litres; };
 volume.onblur = volume.onchange;
 const volumeMenu = $("volume-menu");
+const budget = $("budget");
+let byBudget = readPreference("calculationMode") === "budget";
+const savedBudget = readPreference("budget");
+if (Number.isFinite(savedBudget) && savedBudget > 0) budget.value = savedBudget;
+function showCalculationMode() {
+  $("by-volume").setAttribute("aria-pressed", !byBudget);
+  $("by-budget").setAttribute("aria-pressed", byBudget);
+  $("budget-field").hidden = !byBudget;
+  $("volume-field").hidden = volumeMenu.hidden = byBudget;
+  volumeMenu.open = false;
+}
+for (const button of [$("by-volume"), $("by-budget")]) {
+  button.onclick = () => {
+    byBudget = button.id === "by-budget";
+    writePreference("calculationMode", byBudget ? "budget" : "volume");
+    showCalculationMode();
+    if (model) renderPrices();
+  };
+}
+showCalculationMode();
+budget.oninput = () => {
+  if (budget.validity.valid) writePreference("budget", budget.valueAsNumber);
+  if (model) renderPrices();
+};
 function markVolume() {
   for (const button of volumeMenu.querySelectorAll("button")) {
     button.setAttribute("aria-pressed", Number(button.value) === litres);
@@ -74,8 +98,15 @@ function tankDifference(delta) {
   return "加 " + litres + " L 比上一轮" + (delta < 0 ? "少花 " : "多花 ") +
     currency() + " " + (cents / 100).toFixed(2);
 }
+function tankEstimate(price, delta) {
+  if (!byBudget) return tankDifference(delta);
+  if (!(price > 0) || !budget.validity.valid) return "";
+  return currency() + " " + budget.valueAsNumber + " 约可加 " + (budget.valueAsNumber / price).toFixed(2) + " L";
+}
 function renderPrices() {
   const fx = exchange(selected);
+  $("budget-currency").textContent = currency();
+  budget.setAttribute("aria-label", "加油预算（" + currency() + "）");
   $("share-price").disabled = selected > today || !visible().some(g => model.price(selected, g.id) != null);
 
   $("price-heading").textContent =
@@ -85,6 +116,7 @@ function renderPrices() {
       .map((g) => {
         const v = model.price(selected, g.id);
         const delta = roundDelta(g.id);
+        const estimate = tankEstimate(v, delta);
         return (
           '<article class="quote"><b>' +
           dot(g) +
@@ -98,8 +130,8 @@ function renderPrices() {
           sourceName(g.id) +
           "</small>" +
           (converted(v, fx) ? "<small>" + converted(v, fx) + "</small>" : "") +
-          (delta == null ? "" : `<small class="round-cost ${tone(delta)}">较上一轮 ` + amount(delta) + `</small><small class="${tone(delta)}">` +
-            tankDifference(delta) + '</small>') +
+          (delta == null ? "" : `<small class="round-cost ${tone(delta)}">较上一轮 ` + amount(delta) + "</small>") +
+          (estimate ? `<small class="${byBudget ? "" : tone(delta)}">${estimate}</small>` : "") +
           priceHistory(g) +
           "</article>"
         );
@@ -293,7 +325,7 @@ $("share-price").onclick = () => {
       source: sourceName(grade.id),
       converted: converted(model.price(selected, grade.id), exchange(selected)),
       price: money(model.price(selected, grade.id)),
-      difference: tankDifference(delta),
+      difference: tankEstimate(model.price(selected, grade.id), delta),
       tone: tone(delta),
     };
   });
