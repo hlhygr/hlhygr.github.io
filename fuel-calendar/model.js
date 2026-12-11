@@ -21,6 +21,8 @@ export function timeline(data, today) {
   }
   const capDates = [...effective.keys()];
   const quoteDates = Object.keys(data.quotes).sort();
+  const currentWindow = windows.findLast(day => day < today);
+  const nextWindow = windows.find(day => day >= today);
   function price(day, id) {
     if (sino(id)) {
       const start = quoteDates.findLast((d) => d <= day);
@@ -31,6 +33,16 @@ export function timeline(data, today) {
     if (day > today && day > windows.at(-1) && !effective.has(day)) return null;
     const start = capDates.findLast((d) => d <= day);
     return effective.get(start)?.[id] ?? null;
+  }
+  function pendingPrice(day, id) {
+    if (!currentWindow || day <= currentWindow || (nextWindow && day > nextWindow)) return null;
+    if (sino(id)) {
+      const start = quoteDates.findLast(d => d <= day);
+      if (!start || start > currentWindow || day <= data.quotes[start].end) return null;
+    } else if (data.notices[currentWindow]) {
+      return null;
+    }
+    return price(currentWindow, id);
   }
   const events = windows.map((day) => ({
     day,
@@ -61,7 +73,7 @@ export function timeline(data, today) {
           : Math.round((after - before) * 100) / 100,
     };
   }
-  return { price, events, comparison };
+  return { price, pendingPrice, events, comparison };
 }
 
 const regionalGrades = [

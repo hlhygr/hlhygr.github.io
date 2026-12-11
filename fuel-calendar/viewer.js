@@ -1,4 +1,4 @@
-import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js?v=03a9da927b";
+import { grades as defaultGrades, shift, sino, timeline, regionalTimeline } from "./model.js?v=a6f2b8a6d3";
 const $ = (id) => document.getElementById(id);
 let rateDates = {};
 let describeRegion, refreshExtra;

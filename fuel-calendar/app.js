@@ -5,7 +5,7 @@ import {
   money, national, place, region, renderRecords, selected, shift, sourceName,
   stepPath, today, visible, zoneInfo, amount, tone, monthStart, monthEnd, currency,
   dot, representativeGrade, shortName, setRegion, beijingDate, filterParams, startPage, readPreference, writePreference,
-} from "./viewer.js?v=d5e2cbc72d";
+} from "./viewer.js?v=790075d8a9";
 function priceHistory(grade) {
   const end = selected > today ? today : selected;
   const from = shift(end, -29);
@@ -105,6 +105,7 @@ function tankEstimate(price, delta) {
 }
 function renderPrices() {
   const fx = exchange(selected);
+  const pendingGrades = new Set();
   $("budget-currency").textContent = currency();
   budget.setAttribute("aria-label", "加油预算（" + currency() + "）");
   $("share-price").disabled = selected > today || !visible().some(g => model.price(selected, g.id) != null);
@@ -115,6 +116,12 @@ function renderPrices() {
     visible()
       .map((g) => {
         const v = model.price(selected, g.id);
+        const pending = v == null ? model.pendingPrice?.(selected, g.id) : null;
+        const shown = v ?? pending;
+        if (pending != null) pendingGrades.add(g.id);
+        const status = pending != null ? "上一轮已核实价 · 本轮待确认 · "
+          : v == null ? (selected > today ? "待公布 · " : "暂无报价 · ")
+          : selected > today ? "本轮执行价 · " : "";
         const delta = roundDelta(g.id);
         const estimate = tankEstimate(v, delta);
         return (
@@ -122,11 +129,11 @@ function renderPrices() {
           dot(g) +
           g.name +
           "</b><div><strong>" +
-          (v == null ? "—" : currency() + " " + v.toFixed(2)) +
+          (shown == null ? "—" : currency() + " " + shown.toFixed(2)) +
           "</strong>" +
-          (v == null ? "" : " /L") +
+          (shown == null ? "" : " /L") +
           "</div><small>" +
-          (v == null ? (selected > today ? "待公布 · " : "暂无报价 · ") : selected > today ? "本轮执行价 · " : "") +
+          status +
           sourceName(g.id) +
           "</small>" +
           (converted(v, fx) ? "<small>" + converted(v, fx) + "</small>" : "") +
@@ -158,7 +165,7 @@ function renderPrices() {
     }
   } else if (selected <= today) {
     for (const g of visible().filter(
-      (g) => model.price(selected, g.id) == null
+      (g) => !pendingGrades.has(g.id) && model.price(selected, g.id) == null
     )) {
       const prev = model.events.findLast(
         (e) => e.start <= selected && model.price(e.start, g.id) != null

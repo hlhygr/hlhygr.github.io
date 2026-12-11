@@ -610,6 +610,11 @@
         "95": 8.71
       },
       "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2251327.html"
+    },
+    "2026-12-10": {
+      "hold": true,
+      "prices": {},
+      "url": "https://www.zhanjiang.gov.cn/zjsfw/bmdh/fzggj/zwgk/zdlyxxgk/jghsfxxgk/jfbz/content/post_2256527.html"
     }
   },
   "quotes": {
@@ -783,6 +788,13 @@
     },
     "2026-11-27": {
       "end": "2026-12-10",
+      "prices": {
+        "98": 10.71,
+        "a98": 10.71
+      }
+    },
+    "2026-12-11": {
+      "end": "2026-12-24",
       "prices": {
         "98": 10.71,
         "a98": 10.71
