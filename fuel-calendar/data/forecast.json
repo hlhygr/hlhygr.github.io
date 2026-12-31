@@ -3,43 +3,43 @@
   "context": [],
   "estimates": [
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "outlet": "金投网",
-      "title": "油价调整最新消息：今日(12月30日)油价预计上调60元/吨",
-      "url": "https://energy.cngold.org/c/2026-12-30/c10976693.html",
-      "yuanPerTon": 60
-    },
-    {
-      "date": "2026-12-30",
-      "outlet": "隆众资讯",
-      "title": "[成品油]：原油走跌拖累国内汽柴油价格追涨乏力(20261230）",
-      "url": "https://www.oilchem.net/26-1230-08-ae4020a275cf055f.html",
-      "yuanPerTon": 80
-    },
-    {
-      "date": "2026-12-30",
-      "outlet": "卓创资讯",
-      "title": "成品油调价专栏",
-      "url": "https://energy.sci99.com/product/refined_oil",
-      "yuanPerTon": 90
+      "title": "油价调整最新消息：今日(12月31日)油价预计上调40元/吨",
+      "url": "https://energy.cngold.org/c/2026-12-31/c10979401.html",
+      "yuanPerTon": 40
     },
     {
       "date": "2026-12-31",
+      "outlet": "隆众资讯",
+      "title": "[成品油]：原油跌势扩大国内汽柴油价格或止涨企稳(20261231）",
+      "url": "https://www.oilchem.net/26-1231-08-1d7acc20d545df23.html",
+      "yuanPerTon": 45
+    },
+    {
+      "date": "2026-12-31",
+      "outlet": "卓创资讯",
+      "title": "成品油调价专栏",
+      "url": "https://energy.sci99.com/product/refined_oil",
+      "yuanPerTon": 55
+    },
+    {
+      "date": "2027-01-01",
       "outlet": "金联创",
       "title": "成品油原油变化率与对应幅度",
       "url": "https://oil.315i.com/chengpy.html",
-      "yuanPerTon": 60
+      "yuanPerTon": 40
     }
   ],
   "assessment": {
-    "result": "预计上调",
-    "reason": "2026-12-31 的测算中，金联创对应上调 60 元/吨。当日仅有一个来源，尚待其他来源核对。幅度已达到每吨 50 元的调价门槛，剩余计价日仍可能改变方向。",
+    "result": "预计持平",
+    "reason": "2027-01-01 的测算中，金联创对应上调 40 元/吨。当日仅有一个来源，尚待其他来源核对。测算幅度低于每吨 50 元的调价门槛，本轮倾向于维持原价。",
     "analysis": "当前判断依据国内本轮测算，尚缺本轮可核实的境外收盘报道。",
-    "asOf": "2026-12-31",
+    "asOf": "2027-01-01",
     "outlook": "境外收盘报道待核实",
     "marketFact": ""
   },
-  "updatedAt": "2026-12-31T05:59+08:00",
+  "updatedAt": "2027-01-01T05:50+08:00",
   "archive": {
     "2026-12-10": {
       "result": "预计持平",
@@ -50,8 +50,8 @@
       "updatedAt": "2026-12-23T05:24+08:00"
     },
     "2027-01-08": {
-      "result": "预计上调",
-      "updatedAt": "2026-12-31T05:59+08:00"
+      "result": "预计持平",
+      "updatedAt": "2027-01-01T05:50+08:00"
     }
   }
 }
